@@ -8,8 +8,8 @@
 
     <FrameLayout
         android:id="@+id/video"
-        android:layout_width="400dp"
-        android:layout_height="225dp"
+        android:layout_width="520dp"
+        android:layout_height="292dp"
         android:layout_margin="24dp"
         android:background="@color/black"
         android:focusable="true"

@@ -124,7 +124,7 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         int type = Setting.getWallType();
         if (isBuiltInColor(wall, type)) loadColor(Setting.getBuiltInWallColor(wall));
         else if (isBuiltInDesign(wall, type)) loadDesign(wall);
-        else if (isGreen(wall, type)) loadRes(R.drawable.wallpaper_1);
+        else if (isGreen(wall, type)) loadRes(R.drawable.wallpaper_design_17_deep_space_glass);
         else if (motionEnabled && type == TYPE_VIDEO) loadVideo(FileUtil.getWall(wall));
         else if (motionEnabled && type == TYPE_GIF) loadGif(FileUtil.getWall(wall));
         else loadImage();
@@ -161,7 +161,7 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         Drawable cache = cache();
         if (isBuiltInColor(wall, type)) binding.image.setImageDrawable(new ColorDrawable(Setting.getBuiltInWallColor(wall)));
         else if (isBuiltInDesign(wall, type)) loadDesign(wall);
-        else if (isGreen(wall, type)) binding.image.setImageResource(R.drawable.wallpaper_1);
+        else if (isGreen(wall, type)) binding.image.setImageResource(R.drawable.wallpaper_design_17_deep_space_glass);
         else if (cache != null) binding.image.setImageDrawable(cache);
         else binding.image.setImageDrawable(new ColorDrawable(DEFAULT_WALL_COLOR));
     }

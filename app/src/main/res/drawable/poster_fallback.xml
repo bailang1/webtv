@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="#FF2B2440"
+                android:centerColor="#FF1D1830"
+                android:endColor="#FF141122" />
+        </shape>
+    </item>
+    <item
+        android:width="46dp"
+        android:height="46dp"
+        android:gravity="center"
+        android:drawable="@drawable/ic_logo" />
+</layer-list>

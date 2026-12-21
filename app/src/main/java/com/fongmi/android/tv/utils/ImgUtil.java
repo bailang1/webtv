@@ -169,8 +169,12 @@ public class ImgUtil {
     }
 
     private static Drawable getTextDrawable(String text, boolean vod) {
+        if (vod) {
+            Drawable d = App.get().getDrawable(R.drawable.poster_fallback);
+            if (d != null) return d.mutate();
+        }
         TextDrawable.Builder builder = new TextDrawable.Builder();
-        text = TextUtils.isEmpty(text) ? "！" : text.substring(0, 1);
+        text = TextUtils.isEmpty(text) ? "?" : text.substring(0, 1);
         if (vod) builder.buildRect(text, ColorGenerator.get400(text));
         return builder.buildRoundRect(text, ColorGenerator.get400(text), ResUtil.dp2px(4));
     }
