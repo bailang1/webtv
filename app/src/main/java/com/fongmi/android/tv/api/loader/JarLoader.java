@@ -146,10 +146,33 @@ public class JarLoader {
                 }
                 load(key, file);
             } else if (jar.startsWith("http")) {
-                SpiderDebug.log("jar", "rejected cleartext http jar key=%s url=%s", key, jar);
+                if (!isLoopback(jar)) {
+                    SpiderDebug.log("jar", "rejected cleartext http jar key=%s url=%s", key, jar);
+                    return;
+                }
+                // 本地回环地址(UrlUtil.convert 把 file:// 订阅转成的本地服务): 放行, 不要求 hash/信任弹窗
+                File file = Download.create(jar, Path.jar(jar)).get();
+                if (!hash.isEmpty() && !verify(file, hashType, hash)) {
+                    Path.clear(file);
+                    SpiderDebug.log("jar", "hash mismatch key=%s url=%s type=%s", key, jar, hashType);
+                    return;
+                }
+                load(key, file);
             } else {
                 SpiderDebug.log("jar", "skipped unrecognized jar key=%s url=%s", key, jar);
             }
+        }
+    }
+
+    /** 只认本机回环地址: 127.0.0.1 / localhost / ::1 */
+    private static boolean isLoopback(String url) {
+        try {
+            String host = android.net.Uri.parse(url).getHost();
+            if (host == null) return false;
+            host = host.toLowerCase(java.util.Locale.ROOT);
+            return "127.0.0.1".equals(host) || "localhost".equals(host) || "::1".equals(host) || "[::1]".equals(host);
+        } catch (Throwable e) {
+            return false;
         }
     }
 
