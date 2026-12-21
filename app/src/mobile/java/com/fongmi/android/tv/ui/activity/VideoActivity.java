@@ -833,6 +833,30 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         return getKey() + "\n" + getId() + "\n" + getFlag().getFlag() + "\n" + getEpisode().getUrl();
     }
 
+    /**
+     * 自动弹幕补搜（对齐 CatTV 1.4.3）：打开弹幕后，开始播放、切集、切换播放窗口时
+     * 自动匹配当前集。开始播放/切集走 setPlayer() 里的搜索；这里补上
+     * 开关打开、退出小窗、横竖屏(窗口)切换这几个触发点。
+     * 已有选中弹幕（haveDanmaku）就直接返回，不会覆盖已匹配到的结果。
+     */
+    private void requestDanmakuIfMissing() {
+        if (mHistory == null || getEpisode() == null) return;
+        if (!DanmakuApi.canSearch()) return;
+        PlayerManager pm = player();
+        if (pm == null || pm.haveDanmaku()) return;
+        String context = getDanmakuContext();
+        String name = mHistory.getVodName();
+        String episode = getEpisode().getName();
+        DanmakuApi.search(name, episode, context, this::getDanmakuContext, danmaku -> {
+            if (!context.equals(getDanmakuContext())) return;
+            PlayerManager p = player();
+            if (p == null || p.haveDanmaku()) return;
+            p.setDanmaku(danmaku);
+            p.applyDanmakuState();
+            checkDanmakuImg();
+        });
+    }
+
     private void preloadNextEpisode() {
         invalidatePreload();
         if (player().getPlayerType() != PlayerSetting.EXO || !PreloadSetting.isPreload(PlayerSetting.EXO)) return;
@@ -1107,9 +1131,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onDanmakuShow() {
-        DanmakuSetting.putShow(!DanmakuSetting.isShow());
+        boolean show = !DanmakuSetting.isShow();
+        DanmakuSetting.putShow(show);
         checkDanmakuImg();
         showDanmaku();
+        if (show) requestDanmakuIfMissing();
     }
 
     private void onRepeat() {
@@ -2090,6 +2116,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             hideSheet();
         } else {
             showDanmaku();
+            requestDanmakuIfMissing();
             if (isStop()) finish();
         }
     }
@@ -2100,6 +2127,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (isAutoRotate() && isPort() && newConfig.orientation == Configuration.ORIENTATION_PORTRAIT && !isRotate() && !isLock()) exitFullscreen();
         if (isAutoRotate() && isPort() && newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) enterFullscreen();
         if (isFullscreen()) Util.hideSystemUI(this);
+        requestDanmakuIfMissing();
     }
 
     @Override
