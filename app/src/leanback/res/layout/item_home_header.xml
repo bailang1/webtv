@@ -9,7 +9,7 @@
     <FrameLayout
         android:id="@+id/hero"
         android:layout_width="match_parent"
-        android:layout_height="420dp"
+        android:layout_height="380dp"
         android:layout_marginTop="0dp"
         android:background="@drawable/shape_hero_bg"
         android:clipToOutline="true"
