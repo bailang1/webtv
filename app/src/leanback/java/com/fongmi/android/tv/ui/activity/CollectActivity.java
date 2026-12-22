@@ -3,6 +3,7 @@ package com.fongmi.android.tv.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ImageView;
 import android.view.KeyEvent;
 
 import androidx.annotation.NonNull;
@@ -51,16 +52,26 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
     private int mPendingCollectPosition = RecyclerView.NO_POSITION;
     private boolean mScrolling;
     private boolean mLeavingForPlayback;
+    private ImageView mBackdrop;
 
     public static void start(Activity activity, String keyword) {
-        start(activity, keyword, null);
+        start(activity, keyword, null, null);
     }
 
     public static void start(Activity activity, String keyword, String siteKey) {
+        start(activity, keyword, siteKey, null);
+    }
+
+    public static void start(Activity activity, String keyword, String siteKey, String pic) {
         Intent intent = new Intent(activity, CollectActivity.class);
         intent.putExtra("keyword", keyword);
         intent.putExtra("siteKey", siteKey);
+        intent.putExtra("pic", pic);
         activity.startActivity(intent);
+    }
+
+    private String getBackdropPic() {
+        return Objects.toString(getIntent().getStringExtra("pic"), "");
     }
 
     private String getKeyword() {
@@ -76,6 +87,11 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
         return mBinding = ActivityCollectBinding.inflate(getLayoutInflater());
     }
 
+    private void initBackdrop() {
+        mBackdrop = com.fongmi.android.tv.ui.custom.BlurBackdrop.attach(this);
+        com.fongmi.android.tv.ui.custom.BlurBackdrop.update(this, mBackdrop, getBackdropPic());
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -87,6 +103,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        initBackdrop();
         setRecyclerView();
         setViewModel();
         saveKeyword();

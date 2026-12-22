@@ -712,13 +712,13 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     public void onItemClick(Vod item) {
         if (item.isAction()) mViewModel.action(getHome().getKey(), item.getAction());
-        else CollectActivity.start(this, item.getName());
+        else CollectActivity.start(this, item.getName(), null, item.getPic());
     }
 
     @Override
     public boolean onLongClick(Vod item) {
         if (item.isAction()) return false;
-        CollectActivity.start(this, item.getName());
+        CollectActivity.start(this, item.getName(), null, item.getPic());
         return true;
     }
 

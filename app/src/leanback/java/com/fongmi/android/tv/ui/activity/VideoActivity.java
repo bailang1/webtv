@@ -2137,55 +2137,11 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     }
 
     private void initBackdrop() {
-        ViewGroup content = findViewById(android.R.id.content);
-        if (content == null) return;
-        mBackdrop = new ImageView(this);
-        mBackdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        mBackdrop.setColorFilter(0x66000000, PorterDuff.Mode.SRC_ATOP);
-        content.addView(mBackdrop, Math.min(1, content.getChildCount()), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        mBackdrop = com.fongmi.android.tv.ui.custom.BlurBackdrop.attach(this);
     }
 
     private void updateBackdrop(String pic) {
-        if (mBackdrop == null) return;
-        if (pic == null || pic.isEmpty()) return;
-        if (pic.equals(mBackdropPic)) return;
-        mBackdropPic = pic;
-        try {
-            Glide.with(this).asBitmap().load(ImgUtil.getUrl(pic)).override(96, 96).centerCrop().into(new com.bumptech.glide.request.target.CustomTarget<Bitmap>() {
-                @Override public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                    if (!pic.equals(mBackdropPic)) return;
-                    mBackdrop.setImageBitmap(blurBitmap(resource, 8));
-                }
-                @Override public void onLoadCleared(@Nullable Drawable placeholder) { }
-            });
-        } catch (Throwable ignored) { }
-    }
-
-    private static Bitmap blurBitmap(Bitmap src, int radius) {
-        int w = src.getWidth(), h = src.getHeight();
-        int[] pix = new int[w * h], tmp = new int[w * h];
-        src.getPixels(pix, 0, w, 0, 0, w, h);
-        for (int pass = 0; pass < 3; pass++) {
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
-                int r = 0, g = 0, b = 0, c = 0;
-                for (int dx = -radius; dx <= radius; dx++) {
-                    int p = pix[y * w + Math.min(w - 1, Math.max(0, x + dx))];
-                    r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; c++;
-                }
-                tmp[y * w + x] = 0xFF000000 | ((r / c) << 16) | ((g / c) << 8) | (b / c);
-            }
-            for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) {
-                int r = 0, g = 0, b = 0, c = 0;
-                for (int dy = -radius; dy <= radius; dy++) {
-                    int p = tmp[Math.min(h - 1, Math.max(0, y + dy)) * w + x];
-                    r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; c++;
-                }
-                pix[y * w + x] = 0xFF000000 | ((r / c) << 16) | ((g / c) << 8) | (b / c);
-            }
-        }
-        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        out.setPixels(pix, 0, w, 0, 0, w, h);
-        return out;
+        com.fongmi.android.tv.ui.custom.BlurBackdrop.update(this, mBackdrop, pic);
     }
 
     @Override
