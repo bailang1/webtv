@@ -3,13 +3,20 @@ package com.fongmi.android.tv.ui.activity;
 import android.annotation.SuppressLint;
 import android.app.SearchManager;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.webkit.WebView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -170,6 +177,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     protected void initEvent() {
         mBinding.title.setListener(this);
+        mBinding.more.setOnClickListener(v -> showMoreMenu());
         mBinding.recycler.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
             public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
@@ -186,12 +194,13 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private void updateToolbarVisibility(boolean visible) {
-        mBinding.toolbar.setVisibility(visible && webToolbarVisible ? View.VISIBLE : View.GONE);
+        // 4 个功能按钮已收进右上角 ⋮ 下拉，顶部栏常显，保证入口随时可点
+        mBinding.toolbar.setVisibility(webToolbarVisible ? View.VISIBLE : View.GONE);
     }
 
     private boolean isTopRow(int position) {
         int history = mAdapter.indexOf(R.string.home_history);
-        return history == -1 || position < history;
+        return history == -1 || position <= history;
     }
 
     private void checkAction(Intent intent) {
@@ -269,7 +278,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     private void setAdapter() {
         mHistoryAdapter = new ArrayObjectAdapter(mPresenter = new HistoryPresenter(this));
-        mAdapter.add(new ListRow(mFuncAdapter = new ArrayObjectAdapter(new FuncPresenter(this))));
+        mFuncAdapter = new ArrayObjectAdapter(new FuncPresenter(this));
         mAdapter.add(R.string.home_history);
         mAdapter.add(R.string.home_recommend);
     }
@@ -539,6 +548,38 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         else if (item.getResId() == R.string.home_push) PushActivity.start(this);
         else if (item.getResId() == R.string.home_search) SearchActivity.start(this);
         else if (item.getResId() == R.string.home_setting) SettingActivity.start(this);
+    }
+
+    private void showMoreMenu() {
+        List<Func> items = new ArrayList<>();
+        if (LiveConfig.hasUrl()) items.add(Func.create(R.string.home_live));
+        items.add(Func.create(R.string.home_search));
+        items.add(Func.create(R.string.home_keep));
+        items.add(Func.create(R.string.home_push));
+        items.add(Func.create(R.string.home_setting));
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = ResUtil.dp2px(8);
+        box.setPadding(pad, pad, pad, pad);
+        box.setBackgroundResource(R.drawable.shape_item_round_normal);
+        PopupWindow popup = new PopupWindow(box, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popup.setOutsideTouchable(true);
+        popup.setElevation(ResUtil.dp2px(8));
+        for (Func f : items) {
+            View row = getLayoutInflater().inflate(R.layout.adapter_more_item, box, false);
+            ((ImageView) row.findViewById(R.id.icon)).setImageResource(f.getDrawable());
+            ((TextView) row.findViewById(R.id.text)).setText(f.getText());
+            row.setOnClickListener(v -> {
+                popup.dismiss();
+                onItemClick(f);
+            });
+            box.addView(row);
+        }
+        box.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int w = box.getMeasuredWidth();
+        popup.setWidth(w);
+        popup.showAsDropDown(mBinding.more, mBinding.more.getWidth() - w, ResUtil.dp2px(4));
     }
 
     @Override
