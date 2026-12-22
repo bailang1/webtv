@@ -12,6 +12,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
 import android.webkit.WebView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -48,6 +49,7 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.ActivityHomeBinding;
+import eightbitlab.com.blurview.BlurView;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.db.BackupManager;
 import com.fongmi.android.tv.event.CastEvent;
@@ -164,6 +166,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         setRecyclerView();
         setViewModel();
         setAdapter();
+        setupBlur();
         runAfterFirstFrame(this::initAfterFirstFrame);
         SpiderDebug.log("startup", "home initView end cost=%sms", System.currentTimeMillis() - App.time());
     }
@@ -937,6 +940,32 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     public void openSetting() {
         SettingActivity.start(this);
+    }
+
+
+    private void setupBlur() {
+        mBinding.getRoot().post(this::installBlurPills);
+    }
+
+    private void installBlurPills() {
+        installBlur(mBinding.sourcePill);
+        installBlur(mBinding.more);
+    }
+
+    private void installBlur(View anchor) {
+        if (anchor.getWidth() <= 0 || anchor.getHeight() <= 0) return;
+        int[] a = new int[2], r = new int[2];
+        anchor.getLocationInWindow(a);
+        mBinding.getRoot().getLocationInWindow(r);
+        BlurView blur = new BlurView(this);
+        blur.setLayoutParams(new FrameLayout.LayoutParams(anchor.getWidth(), anchor.getHeight()));
+        blur.setX(a[0] - r[0]);
+        blur.setY(a[1] - r[1]);
+        blur.setBackgroundResource(R.drawable.bg_glass_frosted);
+        blur.setClipToOutline(true);
+        blur.setupWith(mBinding.blurTarget).setBlurRadius(16f).setOverlayColor(0x40FFFFFF);
+        mBinding.getRoot().addView(blur, 1);
+        anchor.setBackgroundResource(R.drawable.selector_glass_ring);
     }
 
 }
