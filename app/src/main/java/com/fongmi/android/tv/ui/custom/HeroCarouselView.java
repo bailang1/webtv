@@ -256,9 +256,9 @@ public class HeroCarouselView extends FrameLayout {
             float ad = Math.abs(d);
             v.setVisibility(ad <= 2.3f ? View.VISIBLE : View.INVISIBLE);
             v.setTranslationX(d * step);
-            v.setTranslationY(ad * 6f * getResources().getDisplayMetrics().density);
+            v.setTranslationY(0f);
             v.setScaleX(1f - Math.min(ad, 2.5f) * 0.12f);
-            v.setScaleY(1f - Math.min(ad, 2.5f) * 0.12f);
+            v.setScaleY(1f);
             v.setAlpha(Math.max(0f, 1f - ad * 0.30f));
             v.setTranslationZ(10f - ad * 4f);
         }
