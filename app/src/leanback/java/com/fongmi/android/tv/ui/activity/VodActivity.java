@@ -110,7 +110,7 @@ public class VodActivity extends BaseActivity implements TypeAdapter.OnClickList
         mBinding.recycler.requestFocus();
         mBinding.recycler.setHorizontalSpacing(ResUtil.dp2px(16));
         mBinding.recycler.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
-        mBinding.recycler.setAdapter(mAdapter = new TypeAdapter(this));
+        mBinding.recycler.setAdapter(mAdapter = new TypeAdapter(this, true));
     }
 
     private void setTypes() {
