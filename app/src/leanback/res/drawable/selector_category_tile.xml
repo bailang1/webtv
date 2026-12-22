@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- CatTV CategoryTile: Material3 ripple focus state layer = onSurface @ 2*0.10 alpha, over the whole tile (rounded 10dp) -->
     <item android:drawable="@drawable/shape_category_tile_focused" android:state_focused="true" />
     <item android:drawable="@drawable/shape_category_tile_selected" android:state_selected="true" />
     <item android:drawable="@drawable/shape_category_tile_normal" />

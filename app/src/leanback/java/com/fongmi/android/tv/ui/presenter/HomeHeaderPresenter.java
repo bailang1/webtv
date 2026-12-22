@@ -42,7 +42,7 @@ public class HomeHeaderPresenter extends Presenter {
     public Presenter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent) {
         binding = ItemHomeHeaderBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         HorizontalGridView grid = binding.typeRecycler;
-        grid.setHorizontalSpacing(ResUtil.dp2px(10));
+        grid.setHorizontalSpacing(ResUtil.dp2px(12));
         grid.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
         grid.setAdapter(typeAdapter);
         binding.heroCarousel.setListener(new HeroCarouselView.Listener() {
