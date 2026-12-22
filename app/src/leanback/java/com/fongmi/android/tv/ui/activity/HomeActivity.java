@@ -71,6 +71,8 @@ import com.fongmi.android.tv.ui.dialog.ExitConfirmDialog;
 import com.fongmi.android.tv.ui.presenter.FuncPresenter;
 import com.fongmi.android.tv.ui.presenter.HeaderPresenter;
 import com.fongmi.android.tv.ui.presenter.HistoryPresenter;
+import com.fongmi.android.tv.ui.presenter.HomeHeaderPresenter;
+import com.fongmi.android.tv.bean.HomeHeader;
 import com.fongmi.android.tv.ui.presenter.ProgressPresenter;
 import com.fongmi.android.tv.ui.presenter.VodPresenter;
 import com.fongmi.android.tv.utils.Clock;
@@ -106,6 +108,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private HistoryPresenter mPresenter;
     private SiteViewModel mViewModel;
     private TypeAdapter mTypeAdapter;
+    private HomeHeaderPresenter mHeaderPresenter;
+    private final HomeHeader mHeader = new HomeHeader();
     private HomeWebController mWeb;
     private WebView mHomeWeb;
     private Result mResult;
@@ -188,12 +192,6 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
                 if (mPresenter.isDelete()) setHistoryDelete(false);
             }
         });
-        mBinding.typeRecycler.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
-            @Override
-            public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
-                if (child != null && parent.hasFocus()) updateToolbarVisibility(true);
-            }
-        });
     }
 
     private void updateToolbarVisibility(boolean visible) {
@@ -234,11 +232,10 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16), VodPresenter.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16), FuncPresenter.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16, FocusHighlight.ZOOM_FACTOR_SMALL, HorizontalGridView.FOCUS_SCROLL_ALIGNED), HistoryPresenter.class);
+        selector.addPresenter(HomeHeader.class, mHeaderPresenter = new HomeHeaderPresenter(this));
         mBinding.recycler.setAdapter(new ItemBridgeAdapter(mAdapter = new ArrayObjectAdapter(selector)));
         mBinding.recycler.setVerticalSpacing(ResUtil.dp2px(20));
-        mBinding.typeRecycler.setHorizontalSpacing(ResUtil.dp2px(10));
-        mBinding.typeRecycler.setRowHeight(android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
-        mBinding.typeRecycler.setAdapter(mTypeAdapter = new TypeAdapter(this));
+        mTypeAdapter = mHeaderPresenter.getTypeAdapter();
     }
 
     private void setWebView() {
@@ -282,6 +279,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private void setAdapter() {
         mHistoryAdapter = new ArrayObjectAdapter(mPresenter = new HistoryPresenter(this));
         mFuncAdapter = new ArrayObjectAdapter(new FuncPresenter(this));
+        mAdapter.add(mHeader);
         mAdapter.add(R.string.home_history);
         mAdapter.add(R.string.home_recommend);
     }
@@ -363,9 +361,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
             ensureWebView();
         }
         if (!forceNative && mWeb != null && mWeb.load(getHome())) {
-            mBinding.typeRecycler.setVisibility(View.GONE);
-            mBinding.typeTitle.setVisibility(View.GONE);
-            mBinding.hero.setVisibility(View.GONE);
+            hideHeader();
             mBinding.recycler.setVisibility(View.GONE);
             mBinding.progressLayout.showContent();
             return;
@@ -376,7 +372,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         mHomeResult = Result.empty();
         loadingHomeCategory = false;
         clearRecommendRows();
-        mBinding.hero.setVisibility(View.GONE);
+        hideHeader();
         mAdapter.add("progress");
         mViewModel.homeContent();
     }
@@ -384,13 +380,13 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private void setTypes(Result result) {
         if (result.getTypes().isEmpty()) {
             mTypeAdapter.addAll(java.util.Collections.emptyList());
-            mBinding.typeRecycler.setVisibility(View.GONE);
-            mBinding.typeTitle.setVisibility(View.GONE);
+            mHeader.types = new ArrayList<>();
+            updateHeader();
             return;
         }
         mTypeAdapter.addAll(result.getTypes());
-        mBinding.typeRecycler.setVisibility(View.VISIBLE);
-        mBinding.typeTitle.setVisibility(View.VISIBLE);
+        mHeader.types = result.getTypes();
+        updateHeader();
         loadCovers(result.getTypes());
         setHero(result);
     }
@@ -400,16 +396,28 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         for (Vod vod : result.getList()) {
             if (!TextUtils.isEmpty(vod.getPic())) { hero = vod; break; }
         }
-        if (hero == null) {
-            mBinding.hero.setVisibility(View.GONE);
-            return;
-        }
-        mBinding.hero.setVisibility(View.VISIBLE);
-        mBinding.heroTitle.setText(hero.getName());
-        mBinding.heroDesc.setText(hero.getRemarks());
-        ImgUtil.load(hero.getName(), hero.getPic(), mBinding.heroBackdrop);
-        final Vod item = hero;
-        mBinding.hero.setOnClickListener(v -> VideoActivity.start(this, getHome().getKey(), item.getId(), item.getName(), item.getPic()));
+        mHeader.hero = hero;
+        updateHeader();
+    }
+
+    public void onHeroClick(Vod vod) {
+        VideoActivity.start(this, getHome().getKey(), vod.getId(), vod.getName(), vod.getPic());
+    }
+
+    private void hideHeader() {
+        mHeader.hero = null;
+        mHeader.types = new ArrayList<>();
+        updateHeader();
+    }
+
+    private void updateHeader() {
+        int index = mAdapter.indexOf(mHeader);
+        if (index >= 0) mAdapter.notifyArrayItemRangeChanged(index, 1);
+    }
+
+    private View typeGridView() {
+        View view = mHeaderPresenter == null ? null : mHeaderPresenter.getView();
+        return view == null ? null : view.findViewById(R.id.typeRecycler);
     }
 
     private void loadCovers(List<Class> types) {
@@ -748,9 +756,11 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
             if (mWeb.dispatchKeyEvent(event)) return true;
             return super.dispatchKeyEvent(event);
         }
-        if (KeyUtil.isActionDown(event) & KeyUtil.isUpKey(event) && mBinding.typeRecycler.hasFocus()) return requestTitleFocus();
-        if (KeyUtil.isActionDown(event) & KeyUtil.isDownKey(event) && mBinding.typeRecycler.hasFocus()) return requestContentFocus();
-        if (KeyUtil.isActionDown(event) & KeyUtil.isUpKey(event) && mBinding.recycler.hasFocus() && mBinding.typeRecycler.getVisibility() == View.VISIBLE) updateToolbarVisibility(true);
+        View typeGrid = typeGridView();
+        if (typeGrid != null && typeGrid.hasFocus() && KeyUtil.isActionDown(event)) {
+            if (KeyUtil.isDownKey(event)) return requestContentFocus();
+            if (KeyUtil.isUpKey(event)) return requestTitleFocus();
+        }
         if (KeyUtil.isActionDown(event) & KeyUtil.isDownKey(event) && getCurrentFocus() == mBinding.title) return requestHomeFocus();
         return super.dispatchKeyEvent(event);
     }
@@ -762,7 +772,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private boolean requestHomeFocus() {
-        if (mBinding.typeRecycler.getVisibility() == View.VISIBLE) return mBinding.typeRecycler.requestFocus();
+        View grid = typeGridView();
+        if (grid != null && grid.getVisibility() == View.VISIBLE) return grid.requestFocus();
         return requestContentFocus();
     }
 
@@ -772,9 +783,24 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     private boolean requestContentFocus() {
         if (mBinding.recycler.getVisibility() != View.VISIBLE || mBinding.recycler.getChildCount() == 0) return false;
-        View child = mBinding.recycler.getFocusedChild();
-        if (child == null) child = mBinding.recycler.getChildAt(0);
-        return child != null && child.requestFocus();
+        if (focusFirstContentChild()) return true;
+        // The home header is taller than the screen, so no content row is laid out yet.
+        // Scroll down by the header height and focus the first content row that appears.
+        View header = mHeaderPresenter == null ? null : mHeaderPresenter.getView();
+        int delta = header == null ? mBinding.recycler.getHeight() / 2 : Math.max(1, header.getHeight() - mBinding.recycler.getHeight() + 80);
+        mBinding.recycler.scrollBy(0, delta);
+        mBinding.recycler.post(this::focusFirstContentChild);
+        return true;
+    }
+
+    private boolean focusFirstContentChild() {
+        View header = mHeaderPresenter == null ? null : mHeaderPresenter.getView();
+        for (int i = 0; i < mBinding.recycler.getChildCount(); i++) {
+            View item = mBinding.recycler.getChildAt(i);
+            if (item == null || item == header) continue;
+            if (item.requestFocus()) return true;
+        }
+        return false;
     }
 
     @Override
@@ -842,9 +868,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     public void onWebReady() {
         mBinding.progressLayout.showContent();
-        mBinding.typeRecycler.setVisibility(View.GONE);
-        mBinding.typeTitle.setVisibility(View.GONE);
-        mBinding.hero.setVisibility(View.GONE);
+        hideHeader();
         mBinding.recycler.setVisibility(View.GONE);
     }
 
