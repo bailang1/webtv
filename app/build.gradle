@@ -173,7 +173,6 @@ dependencies {
     implementation project(':catvod')
     fullImplementation project(':chaquo')
     implementation project(':quickjs')
-    implementation 'com.github.Dimezis:BlurView:version-4.0.0'
     implementation libs.appcompat
     implementation libs.lifecycle.service
     implementation libs.media
