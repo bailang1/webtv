@@ -395,6 +395,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         if (!isCast() && hasInitialPreview()) showInitialPreview();
         super.initView(savedInstanceState);
         initBackdrop();
+        updateBackdrop(getPic());
         SpiderDebug.log("video-flow", "initView after playback cost=%dms", System.currentTimeMillis() - start);
         mFrameParams = mBinding.video.getLayoutParams();
         mClock = Clock.create(mBinding.widget.clock);
@@ -2147,6 +2148,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     private void updateBackdrop(String pic) {
         if (mBackdrop == null) return;
         if (pic == null || pic.isEmpty()) return;
+        if (pic.equals(mBackdropPic)) return;
         mBackdropPic = pic;
         try {
             Glide.with(this).asBitmap().load(ImgUtil.getUrl(pic)).override(96, 96).centerCrop().into(new com.bumptech.glide.request.target.CustomTarget<Bitmap>() {
