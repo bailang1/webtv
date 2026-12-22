@@ -33,6 +33,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.bumptech.glide.request.transition.Transition;
+import com.bumptech.glide.Glide;
+import com.fongmi.android.tv.ui.custom.HomeBackdrop;
+import com.fongmi.android.tv.ui.custom.ImagePalette;
+import android.graphics.Bitmap;
+import android.animation.ValueAnimator;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
@@ -125,6 +130,11 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     private Observer<Result> mObserveDetail;
     private Observer<Result> mObservePlayer;
     private Observer<Result> mObserveSearch;
+    private static final int BACKDROP_DEFAULT = 0xFF101216;
+    private View mBackdrop;
+    private int mBackdropColor = BACKDROP_DEFAULT;
+    private ValueAnimator mBackdropAnimator;
+    private String mBackdropPic;
     private EpisodeAdapter mEpisodeAdapter;
     private QualityAdapter mQualityAdapter;
     private ArrayAdapter mArrayAdapter;
@@ -381,6 +391,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         SpiderDebug.log("video-flow", "initView start sinceLaunch=%dms key=%s id=%s", getLaunchCost(start), getKey(), getId());
         if (!isCast() && hasInitialPreview()) showInitialPreview();
         super.initView(savedInstanceState);
+        initBackdrop();
         SpiderDebug.log("video-flow", "initView after playback cost=%dms", System.currentTimeMillis() - start);
         mFrameParams = mBinding.video.getLayoutParams();
         mClock = Clock.create(mBinding.widget.clock);
@@ -765,6 +776,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
 
     private void setDetail(Vod item) {
         item.checkPic(getPic());
+        updateBackdrop(item.getPic());
         item.checkName(getName());
         mBinding.progressLayout.showContent();
         mBinding.name.setText(item.getName());
@@ -2120,8 +2132,48 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         }
     }
 
+    private void initBackdrop() {
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content == null) return;
+        mBackdrop = new View(this);
+        mBackdrop.setBackgroundColor(mBackdropColor);
+        content.addView(mBackdrop, Math.min(1, content.getChildCount()), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void updateBackdrop(String pic) {
+        if (mBackdrop == null) return;
+        if (pic == null || pic.isEmpty()) { animateBackdrop(BACKDROP_DEFAULT); return; }
+        mBackdropPic = pic;
+        Integer cached = HomeBackdrop.seedOf(pic);
+        if (cached != null) { animateBackdrop(HomeBackdrop.surfaceOf(cached, true)); return; }
+        try {
+            Glide.with(this).asBitmap().load(ImgUtil.getUrl(pic)).override(64, 64).into(new com.bumptech.glide.request.target.CustomTarget<Bitmap>() {
+                @Override public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
+                    Integer seed = ImagePalette.seedOf(resource);
+                    HomeBackdrop.put(pic, seed);
+                    if (seed != null && pic.equals(mBackdropPic)) animateBackdrop(HomeBackdrop.surfaceOf(seed, true));
+                }
+                @Override public void onLoadCleared(@Nullable Drawable placeholder) { }
+            });
+        } catch (Throwable ignored) { }
+    }
+
+    private void animateBackdrop(int target) {
+        if (mBackdrop == null || target == mBackdropColor) return;
+        if (mBackdropAnimator != null) mBackdropAnimator.cancel();
+        mBackdropAnimator = ValueAnimator.ofArgb(mBackdropColor, target);
+        mBackdropAnimator.setDuration(200);
+        mBackdropAnimator.addUpdateListener(a -> {
+            mBackdropColor = (int) a.getAnimatedValue();
+            mBackdrop.setBackgroundColor(mBackdropColor);
+        });
+        mBackdropAnimator.start();
+    }
+
     @Override
     protected void onDestroy() {
+        if (mBackdropAnimator != null) mBackdropAnimator.cancel();
+
         invalidatePreload();
         if (mAudio != null) mAudio.release();
         if (mOsd != null) mOsd.release();
