@@ -68,11 +68,12 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
         holder.binding.getRoot().setNextFocusUpId(R.id.title);
         holder.binding.getRoot().setNextFocusDownId(R.id.recycler);
         holder.binding.getRoot().setOnClickListener(v -> mListener.onItemClick(item));
-        ImageView[] views = { holder.binding.cover0, holder.binding.cover1, holder.binding.cover2 };
+        ImageView[] views = { holder.binding.cover0, holder.binding.cover1, holder.binding.cover2,
+                holder.binding.reflect0, holder.binding.reflect1, holder.binding.reflect2 };
         List<String> covers = mCovers.get(item.getTypeId());
         for (int i = 0; i < views.length; i++) {
-            String url = covers != null && i < covers.size() ? covers.get(i) : null;
-            if (url != null) {
+            String url = covers != null && i % 3 < covers.size() ? covers.get(i % 3) : null;
+            if (url != null && !url.isEmpty()) {
                 ImgUtil.load(item.getTypeName(), url, views[i]);
             } else {
                 Glide.with(views[i]).clear(views[i]);

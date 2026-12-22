@@ -3,54 +3,114 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="@drawable/selector_item_round"
+    android:background="@drawable/selector_category_tile"
     android:clickable="true"
     android:focusable="true"
     android:focusableInTouchMode="true"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="4dp">
 
-    <LinearLayout
-        android:id="@+id/posters"
-        android:layout_width="wrap_content"
-        android:layout_height="68dp"
-        android:orientation="horizontal">
+    <FrameLayout
+        android:id="@+id/art"
+        android:layout_width="164dp"
+        android:layout_height="90dp"
+        android:background="@drawable/shape_category_art"
+        android:clipToOutline="true">
 
+        <LinearLayout
+            android:id="@+id/posters"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:orientation="horizontal">
         <ImageView
             android:id="@+id/cover0"
-            android:layout_width="48dp"
-            android:layout_height="68dp"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:background="@color/black_20"
             android:contentDescription="@null"
-            android:scaleType="centerCrop" />
-
+            android:scaleType="centerCrop"
+            />
         <ImageView
             android:id="@+id/cover1"
-            android:layout_width="48dp"
-            android:layout_height="68dp"
-            android:layout_marginStart="2dp"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:background="@color/black_20"
             android:contentDescription="@null"
-            android:scaleType="centerCrop" />
-
+            android:scaleType="centerCrop"
+            android:layout_marginStart="1dp"
+            />
         <ImageView
             android:id="@+id/cover2"
-            android:layout_width="48dp"
-            android:layout_height="68dp"
-            android:layout_marginStart="2dp"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:background="@color/black_20"
             android:contentDescription="@null"
-            android:scaleType="centerCrop" />
-    </LinearLayout>
+            android:scaleType="centerCrop"
+            android:layout_marginStart="1dp"
+            />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/reflection"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:layout_marginTop="65dp"
+            android:orientation="horizontal"
+            android:scaleY="-1">
+        <ImageView
+            android:id="@+id/reflect0"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/black_20"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            />
+        <ImageView
+            android:id="@+id/reflect1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/black_20"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:layout_marginStart="1dp"
+            />
+        <ImageView
+            android:id="@+id/reflect2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/black_20"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:layout_marginStart="1dp"
+            />
+        </LinearLayout>
+
+        <com.fongmi.android.tv.ui.custom.CategoryFadeView
+            android:id="@+id/fade"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="false"
+            android:focusable="false" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/name"
-        android:layout_width="148dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/white"
-        android:textSize="15sp"
+        android:textSize="14sp"
         tools:text="猜你喜欢" />
+
 </LinearLayout>
