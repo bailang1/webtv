@@ -65,28 +65,51 @@ public class BlurBackdrop {
 
     public static Bitmap blur(Bitmap src, int radius, int passes) {
         int w = src.getWidth(), h = src.getHeight();
+        if (radius <= 0 || passes <= 0) return src;
         int[] pix = new int[w * h], tmp = new int[w * h];
         src.getPixels(pix, 0, w, 0, 0, w, h);
+        int win = radius * 2 + 1;
         for (int pass = 0; pass < passes; pass++) {
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
-                int r = 0, g = 0, b = 0, c = 0;
-                for (int dx = -radius; dx <= radius; dx++) {
-                    int p = pix[y * w + Math.min(w - 1, Math.max(0, x + dx))];
-                    r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; c++;
+            // horizontal: pix -> tmp, sliding window (O(1) per pixel regardless of radius)
+            for (int y = 0; y < h; y++) {
+                int base = y * w;
+                int r = 0, g = 0, b = 0;
+                for (int d = -radius; d <= radius; d++) {
+                    int p = pix[base + clamp(d, w)];
+                    r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255;
                 }
-                tmp[y * w + x] = 0xFF000000 | ((r / c) << 16) | ((g / c) << 8) | (b / c);
+                for (int x = 0; x < w; x++) {
+                    tmp[base + x] = 0xFF000000 | ((r / win) << 16) | ((g / win) << 8) | (b / win);
+                    int pOut = pix[base + clamp(x - radius, w)];
+                    int pIn = pix[base + clamp(x + radius + 1, w)];
+                    r += ((pIn >> 16) & 255) - ((pOut >> 16) & 255);
+                    g += ((pIn >> 8) & 255) - ((pOut >> 8) & 255);
+                    b += (pIn & 255) - (pOut & 255);
+                }
             }
-            for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) {
-                int r = 0, g = 0, b = 0, c = 0;
-                for (int dy = -radius; dy <= radius; dy++) {
-                    int p = tmp[Math.min(h - 1, Math.max(0, y + dy)) * w + x];
-                    r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; c++;
+            // vertical: tmp -> pix, sliding window
+            for (int x = 0; x < w; x++) {
+                int r = 0, g = 0, b = 0;
+                for (int d = -radius; d <= radius; d++) {
+                    int p = tmp[clamp(d, h) * w + x];
+                    r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255;
                 }
-                pix[y * w + x] = 0xFF000000 | ((r / c) << 16) | ((g / c) << 8) | (b / c);
+                for (int y = 0; y < h; y++) {
+                    pix[y * w + x] = 0xFF000000 | ((r / win) << 16) | ((g / win) << 8) | (b / win);
+                    int pOut = tmp[clamp(y - radius, h) * w + x];
+                    int pIn = tmp[clamp(y + radius + 1, h) * w + x];
+                    r += ((pIn >> 16) & 255) - ((pOut >> 16) & 255);
+                    g += ((pIn >> 8) & 255) - ((pOut >> 8) & 255);
+                    b += (pIn & 255) - (pOut & 255);
+                }
             }
         }
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         out.setPixels(pix, 0, w, 0, 0, w, h);
         return out;
+    }
+
+    private static int clamp(int i, int n) {
+        return i < 0 ? 0 : (i >= n ? n - 1 : i);
     }
 }
