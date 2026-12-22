@@ -45,6 +45,12 @@ public class HomeHeaderPresenter extends Presenter {
         return new Presenter.ViewHolder(binding.getRoot());
     }
 
+    private static String heroPic(String pic) {
+        if (pic == null) return null;
+        if (pic.contains("/view/photo/s_ratio_poster/")) return pic.replace("/view/photo/s_ratio_poster/", "/view/photo/l_ratio_poster/");
+        return pic;
+    }
+
     @Override
     public void onBindViewHolder(@NonNull Presenter.ViewHolder holder, Object item) {
         HomeHeader header = (HomeHeader) item;
@@ -55,7 +61,7 @@ public class HomeHeaderPresenter extends Presenter {
             b.hero.setVisibility(View.VISIBLE);
             b.heroTitle.setText(header.hero.getName());
             b.heroDesc.setText(header.hero.getRemarks());
-            ImgUtil.load(header.hero.getName(), header.hero.getPic(), b.heroBackdrop);
+            ImgUtil.load(header.hero.getName(), heroPic(header.hero.getPic()), b.heroBackdrop);
             b.hero.setOnClickListener(v -> activity.onHeroClick(header.hero));
         }
         boolean hasTypes = !header.types.isEmpty();
