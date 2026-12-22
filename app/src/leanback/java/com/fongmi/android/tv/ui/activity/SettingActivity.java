@@ -92,6 +92,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Sit
         mBinding.wallUrl.setText(WallConfig.getDesc());
         mBinding.versionText.setText(BuildConfig.VERSION_NAME);
         mBinding.recordSyncText.setText(getSwitch(ViewingRecordSyncStore.isEnabled()));
+        mBinding.autoSwitchText.setText(getSwitch(Setting.isAutoSwitch()));
         setCacheText();
         setOtherText();
     }
@@ -126,6 +127,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Sit
         mBinding.player.setOnClickListener(this::onPlayer);
         mBinding.danmaku.setOnClickListener(this::onDanmaku);
         mBinding.recordSync.setOnClickListener(this::setRecordSync);
+        mBinding.autoSwitch.setOnClickListener(this::setAutoSwitch);
         mBinding.remotePublic.setOnClickListener(view -> RemoteSettingsDialog.show(this));
         mBinding.siteBlock.setOnClickListener(view -> SiteBlockDialog.show(this));
         mBinding.codec.setOnClickListener(view -> CodecCapabilityDialog.show(this, null));
@@ -290,6 +292,11 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Sit
     private void setRecordSync(View view) {
         ViewingRecordSyncStore.setEnabled(!ViewingRecordSyncStore.isEnabled());
         mBinding.recordSyncText.setText(getSwitch(ViewingRecordSyncStore.isEnabled()));
+    }
+
+    private void setAutoSwitch(View view) {
+        Setting.putAutoSwitch(!Setting.isAutoSwitch());
+        mBinding.autoSwitchText.setText(getSwitch(Setting.isAutoSwitch()));
     }
 
     private void onVersion(View view) {

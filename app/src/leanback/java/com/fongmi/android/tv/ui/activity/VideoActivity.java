@@ -1827,6 +1827,10 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     }
 
     private void checkSearch(boolean force) {
+        if (!force && !Setting.isAutoSwitch()) {
+            Notify.show(R.string.auto_switch_off);
+            return;
+        }
         if (mQuickAdapter.getItemCount() == 0) initSearch(mBinding.name.getText().toString(), true);
         else if (isAutoMode() || force) nextSite();
     }

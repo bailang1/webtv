@@ -379,6 +379,14 @@ public class Setting {
         Prefers.put("incognito", incognito);
     }
 
+    public static boolean isAutoSwitch() {
+        return Prefers.getBoolean("auto_switch", true);
+    }
+
+    public static void putAutoSwitch(boolean autoSwitch) {
+        Prefers.put("auto_switch", autoSwitch);
+    }
+
     public static String getLanguage() {
         return DisplaySettings.normalizeLanguage(Prefers.getString("language", DisplaySettings.LANGUAGE_ENGLISH));
     }
