@@ -238,7 +238,11 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     }
 
     public static void collect(Activity activity, String key, String id, String name, String pic) {
-        start(activity, key, id, name, pic, null, true, false);
+        start(activity, key, id, name, pic, null, true, false, null);
+    }
+
+    public static void collect(Activity activity, String key, String id, String name, String pic, String fallbackPic) {
+        start(activity, key, id, name, pic, null, true, false, fallbackPic);
     }
 
     public static void start(Activity activity, String url) {
@@ -258,6 +262,10 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     }
 
     public static void start(Activity activity, String key, String id, String name, String pic, String mark, boolean collect, boolean cast) {
+        start(activity, key, id, name, pic, mark, collect, cast, null);
+    }
+
+    public static void start(Activity activity, String key, String id, String name, String pic, String mark, boolean collect, boolean cast, String fallbackPic) {
         long launch = System.currentTimeMillis();
         SpiderDebug.log("video-flow", "launch request key=%s id=%s name=%s collect=%s cast=%s", key, id, name, collect, cast);
         Intent intent = new Intent(activity, VideoActivity.class);
@@ -269,6 +277,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         intent.putExtra("pic", ImgUtil.cache(pic));
         intent.putExtra("key", key);
         intent.putExtra("id", id);
+        intent.putExtra("fallbackPic", fallbackPic);
         activity.startActivity(intent);
         SpiderDebug.log("video-flow", "launch dispatched cost=%dms key=%s id=%s", System.currentTimeMillis() - launch, key, id);
     }
@@ -283,6 +292,10 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
 
     private String getPic() {
         return Objects.toString(getIntent().getStringExtra("pic"), "");
+    }
+
+    private String getFallbackPic() {
+        return Objects.toString(getIntent().getStringExtra("fallbackPic"), "");
     }
 
     private String getMark() {
@@ -2141,7 +2154,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     }
 
     private void updateBackdrop(String pic) {
-        com.fongmi.android.tv.ui.custom.BlurBackdrop.update(this, mBackdrop, pic);
+        com.fongmi.android.tv.ui.custom.BlurBackdrop.update(this, mBackdrop, pic, getFallbackPic());
     }
 
     @Override

@@ -29,14 +29,30 @@ public class BlurBackdrop {
     }
 
     public static void update(Activity activity, ImageView view, String pic) {
-        if (view == null || pic == null || pic.isEmpty()) return;
-        if (pic.equals(view.getTag())) return;
-        view.setTag(pic);
+        update(activity, view, pic, null);
+    }
+
+    /** pic 为空或加载失败时，退回 fallback（例如进入聚合页时那本片的海报）。 */
+    public static void update(Activity activity, ImageView view, String pic, String fallback) {
+        if (view == null) return;
+        String first = pic == null || pic.isEmpty() ? fallback : pic;
+        if (first == null || first.isEmpty()) return;
+        if (first.equals(view.getTag())) return;
+        view.setTag(first);
+        load(activity, view, first, fallback);
+    }
+
+    private static void load(Activity activity, ImageView view, String pic, String fallback) {
         try {
             Glide.with(activity).asBitmap().load(ImgUtil.getUrl(pic)).override(96, 96).centerCrop().into(new CustomTarget<Bitmap>() {
                 @Override public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                     if (!pic.equals(view.getTag())) return;
                     view.setImageBitmap(blur(resource, 8));
+                }
+                @Override public void onLoadFailed(@Nullable Drawable errorDrawable) {
+                    if (fallback == null || fallback.isEmpty() || fallback.equals(pic)) return;
+                    view.setTag(fallback);
+                    load(activity, view, fallback, null);
                 }
                 @Override public void onLoadCleared(@Nullable Drawable placeholder) { }
             });

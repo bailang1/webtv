@@ -312,7 +312,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
         if (item.isFolder()) {
             VodActivity.start(this, item.getSiteKey(), Result.folder(item));
         } else {
-            VideoActivity.collect(this, item.getSiteKey(), item.getId(), item.getName(), item.getPic());
+            VideoActivity.collect(this, item.getSiteKey(), item.getId(), item.getName(), item.getPic(), getBackdropPic());
         }
         SpiderDebug.log("collect-flow", "activity launch requested cost=%dms", System.currentTimeMillis() - start);
         App.post(() -> {
