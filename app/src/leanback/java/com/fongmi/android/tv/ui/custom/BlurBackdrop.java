@@ -44,10 +44,10 @@ public class BlurBackdrop {
 
     private static void load(Activity activity, ImageView view, String pic, String fallback) {
         try {
-            Glide.with(activity).asBitmap().load(ImgUtil.getUrl(pic)).override(96, 96).centerCrop().into(new CustomTarget<Bitmap>() {
+            Glide.with(activity).asBitmap().load(ImgUtil.getUrl(pic)).override(480, 480).centerCrop().into(new CustomTarget<Bitmap>() {
                 @Override public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                     if (!pic.equals(view.getTag())) return;
-                    view.setImageBitmap(blur(resource, 8));
+                    view.setImageBitmap(blur(resource, 5, 1));
                 }
                 @Override public void onLoadFailed(@Nullable Drawable errorDrawable) {
                     if (fallback == null || fallback.isEmpty() || fallback.equals(pic)) return;
@@ -60,10 +60,14 @@ public class BlurBackdrop {
     }
 
     public static Bitmap blur(Bitmap src, int radius) {
+        return blur(src, radius, 3);
+    }
+
+    public static Bitmap blur(Bitmap src, int radius, int passes) {
         int w = src.getWidth(), h = src.getHeight();
         int[] pix = new int[w * h], tmp = new int[w * h];
         src.getPixels(pix, 0, w, 0, 0, w, h);
-        for (int pass = 0; pass < 3; pass++) {
+        for (int pass = 0; pass < passes; pass++) {
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
                 int r = 0, g = 0, b = 0, c = 0;
                 for (int dx = -radius; dx <= radius; dx++) {
