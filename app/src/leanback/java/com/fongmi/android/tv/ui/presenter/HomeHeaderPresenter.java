@@ -8,11 +8,13 @@ import androidx.annotation.NonNull;
 import androidx.leanback.widget.HorizontalGridView;
 import androidx.leanback.widget.Presenter;
 
+import com.fongmi.android.tv.bean.Vod;
+
 import com.fongmi.android.tv.bean.HomeHeader;
 import com.fongmi.android.tv.databinding.ItemHomeHeaderBinding;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
-import com.fongmi.android.tv.utils.ImgUtil;
+import com.fongmi.android.tv.ui.custom.HeroCarouselView;
 import com.fongmi.android.tv.utils.ResUtil;
 
 public class HomeHeaderPresenter extends Presenter {
@@ -42,27 +44,35 @@ public class HomeHeaderPresenter extends Presenter {
         grid.setHorizontalSpacing(ResUtil.dp2px(10));
         grid.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
         grid.setAdapter(typeAdapter);
-        return new Presenter.ViewHolder(binding.getRoot());
-    }
+        binding.heroCarousel.setListener(new HeroCarouselView.Listener() {
+            @Override
+            public void onHeroChanged(@NonNull Vod vod) {
+                binding.heroTitle.setText(vod.getName());
+                binding.heroDesc.setText(vod.getRemarks());
+            }
 
-    private static String heroPic(String pic) {
-        if (pic == null) return null;
-        if (pic.contains("/view/photo/s_ratio_poster/")) return pic.replace("/view/photo/s_ratio_poster/", "/view/photo/l_ratio_poster/");
-        return pic;
+            @Override
+            public void onHeroClick(@NonNull Vod vod) {
+                activity.onHeroClick(vod);
+            }
+        });
+        binding.hero.setOnClickListener(v -> {
+            Vod vod = binding.heroCarousel.getCurrent();
+            if (vod != null) activity.onHeroClick(vod);
+        });
+        return new Presenter.ViewHolder(binding.getRoot());
     }
 
     @Override
     public void onBindViewHolder(@NonNull Presenter.ViewHolder holder, Object item) {
         HomeHeader header = (HomeHeader) item;
         ItemHomeHeaderBinding b = ItemHomeHeaderBinding.bind(holder.view);
-        if (header.hero == null) {
+        if (header.heroes.isEmpty()) {
             b.hero.setVisibility(View.GONE);
+            b.heroCarousel.release();
         } else {
             b.hero.setVisibility(View.VISIBLE);
-            b.heroTitle.setText(header.hero.getName());
-            b.heroDesc.setText(header.hero.getRemarks());
-            ImgUtil.load(header.hero.getName(), heroPic(header.hero.getPic()), b.heroBackdrop);
-            b.hero.setOnClickListener(v -> activity.onHeroClick(header.hero));
+            b.heroCarousel.setItems(header.heroes);
         }
         boolean hasTypes = !header.types.isEmpty();
         b.typeTitle.setVisibility(hasTypes ? View.VISIBLE : View.GONE);

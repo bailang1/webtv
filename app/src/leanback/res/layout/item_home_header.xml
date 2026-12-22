@@ -13,15 +13,15 @@
         android:layout_marginTop="4dp"
         android:background="@drawable/shape_hero_bg"
         android:clipToOutline="true"
+        android:clickable="true"
+        android:focusable="true"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <ImageView
-            android:id="@+id/heroBackdrop"
+        <com.fongmi.android.tv.ui.custom.HeroCarouselView
+            android:id="@+id/heroCarousel"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop" />
+            android:layout_height="match_parent" />
 
         <View
             android:layout_width="match_parent"

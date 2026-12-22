@@ -5,6 +5,6 @@ import java.util.List;
 
 public class HomeHeader {
 
-    public Vod hero;
+    public List<Vod> heroes = new ArrayList<>();
     public List<Class> types = new ArrayList<>();
 }

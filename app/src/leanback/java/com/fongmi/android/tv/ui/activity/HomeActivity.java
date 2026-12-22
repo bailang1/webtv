@@ -66,6 +66,7 @@ import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.CustomRowPresenter;
 import com.fongmi.android.tv.ui.custom.CustomSelector;
 import com.fongmi.android.tv.ui.custom.CustomTitleView;
+import com.fongmi.android.tv.ui.custom.HeroCarouselView;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
 import com.fongmi.android.tv.ui.dialog.ExitConfirmDialog;
 import com.fongmi.android.tv.ui.presenter.FuncPresenter;
@@ -392,12 +393,21 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private void setHero(Result result) {
-        Vod hero = null;
+        List<Vod> heroes = new ArrayList<>();
         for (Vod vod : result.getList()) {
-            if (!TextUtils.isEmpty(vod.getPic())) { hero = vod; break; }
+            if (TextUtils.isEmpty(vod.getPic())) continue;
+            heroes.add(vod);
+            if (heroes.size() >= 5) break;
         }
-        mHeader.hero = hero;
+        mHeader.heroes = heroes;
         updateHeader();
+        prefetchHeroes(heroes);
+    }
+
+    private void prefetchHeroes(List<Vod> heroes) {
+        for (Vod vod : heroes) {
+            com.bumptech.glide.Glide.with(this).load(HeroCarouselView.heroPic(vod.getPic())).preload();
+        }
     }
 
     public void onHeroClick(Vod vod) {
@@ -405,7 +415,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private void hideHeader() {
-        mHeader.hero = null;
+        mHeader.heroes = new ArrayList<>();
         mHeader.types = new ArrayList<>();
         updateHeader();
     }
