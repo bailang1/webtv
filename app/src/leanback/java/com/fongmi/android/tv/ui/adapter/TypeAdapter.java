@@ -2,23 +2,27 @@ package com.fongmi.android.tv.ui.adapter;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.bean.Cache;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.databinding.AdapterTypeBinding;
-import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Class> mItems;
+    private final Map<String, List<String>> mCovers = new HashMap<>();
 
     public TypeAdapter(OnClickListener listener) {
         mListener = listener;
@@ -28,6 +32,12 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
     public void addAll(List<Class> items) {
         mItems.clear();
         mItems.addAll(items);
+        mCovers.clear();
+        notifyDataSetChanged();
+    }
+
+    public void putCovers(String typeId, List<String> covers) {
+        mCovers.put(typeId, covers);
         notifyDataSetChanged();
     }
 
@@ -53,18 +63,22 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Class item = mItems.get(position);
-        holder.binding.text.setText(item.getTypeName());
+        holder.binding.name.setText(item.getTypeName());
         holder.binding.getRoot().setSelected(item.isSelected());
         holder.binding.getRoot().setNextFocusUpId(R.id.title);
         holder.binding.getRoot().setNextFocusDownId(R.id.recycler);
-        holder.binding.text.setCompoundDrawablePadding(ResUtil.dp2px(4));
-        holder.binding.text.setCompoundDrawablesWithIntrinsicBounds(0, 0, getIcon(item), 0);
-        holder.binding.text.setListener(() -> mListener.onRefresh(item));
         holder.binding.getRoot().setOnClickListener(v -> mListener.onItemClick(item));
-    }
-
-    private int getIcon(Class item) {
-        return Cache.get(item).isEmpty() ? 0 : item.getFilter() ? R.drawable.ic_vod_filter_off : R.drawable.ic_vod_filter_on;
+        ImageView[] views = { holder.binding.cover0, holder.binding.cover1, holder.binding.cover2 };
+        List<String> covers = mCovers.get(item.getTypeId());
+        for (int i = 0; i < views.length; i++) {
+            String url = covers != null && i < covers.size() ? covers.get(i) : null;
+            if (url != null) {
+                ImgUtil.load(item.getTypeName(), url, views[i]);
+            } else {
+                Glide.with(views[i]).clear(views[i]);
+                views[i].setImageDrawable(null);
+            }
+        }
     }
 
     public interface OnClickListener {

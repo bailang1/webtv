@@ -113,6 +113,9 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private Clock mClock;
     private boolean webToolbarVisible = true;
     private boolean loadingHomeCategory;
+    private SiteViewModel mCoverViewModel;
+    private final java.util.ArrayDeque<Class> mCoverQueue = new java.util.ArrayDeque<>();
+    private String mCoverTypeId;
 
     private Site getHome() {
         return VodConfig.get().getHome();
@@ -361,6 +364,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         }
         if (!forceNative && mWeb != null && mWeb.load(getHome())) {
             mBinding.typeRecycler.setVisibility(View.GONE);
+            mBinding.typeTitle.setVisibility(View.GONE);
+            mBinding.hero.setVisibility(View.GONE);
             mBinding.recycler.setVisibility(View.GONE);
             mBinding.progressLayout.showContent();
             return;
@@ -371,6 +376,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         mHomeResult = Result.empty();
         loadingHomeCategory = false;
         clearRecommendRows();
+        mBinding.hero.setVisibility(View.GONE);
         mAdapter.add("progress");
         mViewModel.homeContent();
     }
@@ -379,10 +385,62 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         if (result.getTypes().isEmpty()) {
             mTypeAdapter.addAll(java.util.Collections.emptyList());
             mBinding.typeRecycler.setVisibility(View.GONE);
+            mBinding.typeTitle.setVisibility(View.GONE);
             return;
         }
         mTypeAdapter.addAll(result.getTypes());
         mBinding.typeRecycler.setVisibility(View.VISIBLE);
+        mBinding.typeTitle.setVisibility(View.VISIBLE);
+        loadCovers(result.getTypes());
+        setHero(result);
+    }
+
+    private void setHero(Result result) {
+        Vod hero = null;
+        for (Vod vod : result.getList()) {
+            if (!TextUtils.isEmpty(vod.getPic())) { hero = vod; break; }
+        }
+        if (hero == null) {
+            mBinding.hero.setVisibility(View.GONE);
+            return;
+        }
+        mBinding.hero.setVisibility(View.VISIBLE);
+        mBinding.heroTitle.setText(hero.getName());
+        mBinding.heroDesc.setText(hero.getRemarks());
+        ImgUtil.load(hero.getName(), hero.getPic(), mBinding.heroBackdrop);
+        final Vod item = hero;
+        mBinding.hero.setOnClickListener(v -> VideoActivity.start(this, getHome().getKey(), item.getId(), item.getName(), item.getPic()));
+    }
+
+    private void loadCovers(List<Class> types) {
+        mCoverQueue.clear();
+        mCoverTypeId = null;
+        if (mCoverViewModel == null) {
+            mCoverViewModel = new SiteViewModel();
+            mCoverViewModel.getResult().observe(this, this::onCoverResult);
+        }
+        int limit = Math.min(types.size(), 12);
+        for (int i = 0; i < limit; i++) mCoverQueue.add(types.get(i));
+        nextCover();
+    }
+
+    private void nextCover() {
+        if (mCoverQueue.isEmpty()) { mCoverTypeId = null; return; }
+        Class type = mCoverQueue.poll();
+        mCoverTypeId = type.getTypeId();
+        mCoverViewModel.categoryContent(getHome().getKey(), type.getTypeId(), "1", true, new java.util.HashMap<>());
+    }
+
+    private void onCoverResult(Result result) {
+        if (mCoverTypeId == null || result == null) return;
+        List<String> pics = new ArrayList<>();
+        for (Vod vod : result.getList()) {
+            String pic = vod.getPic();
+            if (!TextUtils.isEmpty(pic) && !pics.contains(pic)) pics.add(pic);
+            if (pics.size() >= 3) break;
+        }
+        if (!pics.isEmpty()) mTypeAdapter.putCovers(mCoverTypeId, pics);
+        nextCover();
     }
 
     private void addVideo(Result result) {
@@ -785,6 +843,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     public void onWebReady() {
         mBinding.progressLayout.showContent();
         mBinding.typeRecycler.setVisibility(View.GONE);
+        mBinding.typeTitle.setVisibility(View.GONE);
+        mBinding.hero.setVisibility(View.GONE);
         mBinding.recycler.setVisibility(View.GONE);
     }
 
