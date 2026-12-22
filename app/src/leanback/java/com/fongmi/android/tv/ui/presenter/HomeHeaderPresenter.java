@@ -15,6 +15,7 @@ import com.fongmi.android.tv.databinding.ItemHomeHeaderBinding;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.custom.HeroCarouselView;
+import com.fongmi.android.tv.ui.custom.HomeBackdrop;
 import com.fongmi.android.tv.utils.ResUtil;
 
 public class HomeHeaderPresenter extends Presenter {
@@ -49,11 +50,18 @@ public class HomeHeaderPresenter extends Presenter {
             public void onHeroChanged(@NonNull Vod vod) {
                 binding.heroTitle.setText(vod.getName());
                 binding.heroDesc.setText(vod.getRemarks());
+                Integer seed = HomeBackdrop.seedOf(vod.getPic());
+                if (seed != null) activity.onHeroSeed(vod, seed);
             }
 
             @Override
             public void onHeroClick(@NonNull Vod vod) {
                 activity.onHeroClick(vod);
+            }
+
+            @Override
+            public void onHeroSeed(@NonNull Vod vod, int seed) {
+                activity.onHeroSeed(vod, seed);
             }
         });
         binding.hero.setOnClickListener(v -> {

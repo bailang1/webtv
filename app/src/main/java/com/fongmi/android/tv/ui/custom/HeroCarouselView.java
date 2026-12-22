@@ -4,6 +4,8 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
@@ -15,6 +17,9 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.utils.ImgUtil;
@@ -32,6 +37,8 @@ public class HeroCarouselView extends FrameLayout {
         void onHeroChanged(@NonNull Vod vod);
 
         void onHeroClick(@NonNull Vod vod);
+
+        void onHeroSeed(@NonNull Vod vod, int seed);
     }
 
     private static final int COUNT = 5;
@@ -124,6 +131,7 @@ public class HeroCarouselView extends FrameLayout {
             if (i < items.size()) {
                 Vod vod = items.get(i);
                 ImgUtil.load(vod.getName(), heroPic(vod.getPic()), v);
+                requestSeed(vod);
             } else {
                 v.setVisibility(View.GONE);
             }
@@ -131,6 +139,35 @@ public class HeroCarouselView extends FrameLayout {
         apply();
         schedule();
         if (listener != null && !items.isEmpty()) listener.onHeroChanged(items.get(0));
+    }
+
+    private void requestSeed(final Vod vod) {
+        final String pic = vod.getPic();
+        if (pic == null || pic.isEmpty()) return;
+        Integer cached = HomeBackdrop.seedOf(pic);
+        if (cached != null) {
+            notifySeed(vod, cached);
+            return;
+        }
+        try {
+            Glide.with(this).asBitmap().load(ImgUtil.getUrl(heroPic(pic))).override(64, 64).into(new CustomTarget<Bitmap>() {
+                @Override
+                public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
+                    Integer seed = ImagePalette.seedOf(resource);
+                    HomeBackdrop.put(pic, seed);
+                    if (seed != null) notifySeed(vod, seed);
+                }
+
+                @Override
+                public void onLoadCleared(@Nullable Drawable placeholder) {
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void notifySeed(Vod vod, int seed) {
+        if (listener != null && getCurrent() == vod) listener.onHeroSeed(vod, seed);
     }
 
     public void release() {

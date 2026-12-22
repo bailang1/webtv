@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.activity;
 
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.SearchManager;
 import android.content.Intent;
@@ -67,6 +68,7 @@ import com.fongmi.android.tv.ui.custom.CustomRowPresenter;
 import com.fongmi.android.tv.ui.custom.CustomSelector;
 import com.fongmi.android.tv.ui.custom.CustomTitleView;
 import com.fongmi.android.tv.ui.custom.HeroCarouselView;
+import com.fongmi.android.tv.ui.custom.HomeBackdrop;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
 import com.fongmi.android.tv.ui.dialog.ExitConfirmDialog;
 import com.fongmi.android.tv.ui.presenter.FuncPresenter;
@@ -121,6 +123,10 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private SiteViewModel mCoverViewModel;
     private final java.util.ArrayDeque<Class> mCoverQueue = new java.util.ArrayDeque<>();
     private String mCoverTypeId;
+    private static final int BACKDROP_DEFAULT = 0xFF101216;
+    private View mBackdrop;
+    private int mBackdropColor = BACKDROP_DEFAULT;
+    private ValueAnimator mBackdropAnimator;
 
     private Site getHome() {
         return VodConfig.get().getHome();
@@ -152,6 +158,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         SpiderDebug.log("startup", "home initView start cost=%sms", System.currentTimeMillis() - App.time());
         mResult = Result.empty();
         mHomeResult = Result.empty();
+        initBackdrop();
         mClock = Clock.create(mBinding.clock);
         mBinding.progressLayout.showProgress();
         setRecyclerView();
@@ -414,10 +421,36 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         VideoActivity.start(this, getHome().getKey(), vod.getId(), vod.getName(), vod.getPic());
     }
 
+    private void initBackdrop() {
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content == null) return;
+        mBackdrop = new View(this);
+        mBackdrop.setBackgroundColor(mBackdropColor);
+        content.addView(mBackdrop, Math.min(1, content.getChildCount()), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    public void onHeroSeed(Vod vod, int seed) {
+        if (mBackdrop == null) return;
+        animateBackdrop(HomeBackdrop.surfaceOf(seed, true));
+    }
+
+    private void animateBackdrop(int target) {
+        if (mBackdrop == null || target == mBackdropColor) return;
+        if (mBackdropAnimator != null) mBackdropAnimator.cancel();
+        mBackdropAnimator = ValueAnimator.ofArgb(mBackdropColor, target);
+        mBackdropAnimator.setDuration(200);
+        mBackdropAnimator.addUpdateListener(a -> {
+            mBackdropColor = (int) a.getAnimatedValue();
+            mBackdrop.setBackgroundColor(mBackdropColor);
+        });
+        mBackdropAnimator.start();
+    }
+
     private void hideHeader() {
         mHeader.heroes = new ArrayList<>();
         mHeader.types = new ArrayList<>();
         updateHeader();
+        animateBackdrop(BACKDROP_DEFAULT);
     }
 
     private void updateHeader() {
