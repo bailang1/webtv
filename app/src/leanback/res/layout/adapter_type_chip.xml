@@ -11,7 +11,7 @@
     android:paddingBottom="10dp"
     android:focusable="true"
     android:focusableInTouchMode="true"
-    android:gravity="center_vertical"
+    android:gravity="center"
     android:textColor="@color/text"
     android:textSize="17sp"
     tools:text="電影" />
