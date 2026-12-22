@@ -44,10 +44,10 @@ public class BlurBackdrop {
 
     private static void load(Activity activity, ImageView view, String pic, String fallback) {
         try {
-            Glide.with(activity).asBitmap().load(ImgUtil.getUrl(pic)).override(128, 128).centerCrop().into(new CustomTarget<Bitmap>() {
+            Glide.with(activity).asBitmap().load(ImgUtil.getUrl(pic)).override(64, 64).centerCrop().into(new CustomTarget<Bitmap>() {
                 @Override public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                     if (!pic.equals(view.getTag())) return;
-                    view.setImageBitmap(blur(resource, 5, 2));
+                    view.setImageBitmap(blur(resource, 3, 2));
                 }
                 @Override public void onLoadFailed(@Nullable Drawable errorDrawable) {
                     if (fallback == null || fallback.isEmpty() || fallback.equals(pic)) return;
