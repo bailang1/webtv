@@ -4,8 +4,4 @@
 
     <solid android:color="?attr/colorSurface" />
 
-    <corners
-        android:topLeftRadius="28dp"
-        android:topRightRadius="28dp" />
-
 </shape>
