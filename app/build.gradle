@@ -14,6 +14,10 @@ if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
     throw new GradleException('Release signing is required for release builds')
 }
 
+// 播放内核宏：默认去掉 IJK（只留 EXO + MPV），需要 IJK 时传 -PwithIjk=true
+// 同时会从 APK 剔除 libijkffmpeg/libijkplayer/libijksdl 三个 .so（约 12MB）。
+def featureIjk = (project.findProperty('withIjk') ?: 'false').toString().toBoolean()
+
 // A crash report only carries the version and the shipped file, which is not enough to
 // locate the commit that produced that build, so the APK now records its own provenance.
 def gitOutput = { List<String> args ->
@@ -43,6 +47,7 @@ android {
         buildConfigField "String", "MEDIA3_VERSION", "\"${libs.versions.media3.get()}\""
         buildConfigField "String", "GIT_REVISION", "\"${gitRevision}\""
         buildConfigField "String", "GIT_STATE", "\"${gitDirty}\""
+        buildConfigField "boolean", "FEATURE_IJK", "${featureIjk}"
         buildConfigField "String", "BUILD_TIME", "\"${buildTime}\""
         resConfigs "en", "zh-rCN", "zh-rTW"
         javaCompileOptions {
@@ -90,6 +95,12 @@ android {
     lint {
         disable 'UnsafeOptInUsageError'
         disable 'ExpiredTargetSdkVersion'
+    }
+
+    packaging {
+        jniLibs {
+            if (!featureIjk) excludes += ['**/libijkffmpeg.so', '**/libijkplayer.so', '**/libijksdl.so']
+        }
     }
 
     buildFeatures {

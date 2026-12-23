@@ -501,11 +501,11 @@ public class PlayerManager implements ParseCallback {
     private PlayerEngine buildEngine(int type, int decode) {
         //lite 版无 mpv-libs 资产，MPV 请求回落到 EXO，避免运行期加载失败。
         if (type == PlayerSetting.MPV && !PlayerSetting.hasMpv()) return new ExoPlayerEngine(decode, listener);
-        return switch (type) {
-            case PlayerSetting.IJK -> new IjkPlayerEngine(decode, listener);
-            case PlayerSetting.MPV -> new MpvPlayerEngine(decode, listener, (w, h) -> videoSize = new VideoSize(w, h));
-            default -> new ExoPlayerEngine(decode, listener);
-        };
+        //FEATURE_IJK=false 的包不带 IJK 内核，回落到 EXO。
+        if (type == PlayerSetting.IJK && !PlayerSetting.hasIjk()) return new ExoPlayerEngine(decode, listener);
+        if (type == PlayerSetting.IJK) return new IjkPlayerEngine(decode, listener);
+        if (type == PlayerSetting.MPV) return new MpvPlayerEngine(decode, listener, (w, h) -> videoSize = new VideoSize(w, h));
+        return new ExoPlayerEngine(decode, listener);
     }
 
     public static MediaMetadata buildMetadata(String title, String artist, String artUri) {

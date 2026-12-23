@@ -93,7 +93,7 @@ public class PlayerSetting {
     }
 
     public static boolean isPlayer(int player) {
-        return player == EXO || player == IJK || player == MPV;
+        return player == EXO || (player == IJK && hasIjk()) || (player == MPV && hasMpv());
     }
 
     //lite 精简版不带 MPV 内核与 mpv-libs 资产，选择器隐藏并把存量偏好回落到 EXO/IJK。
@@ -101,19 +101,27 @@ public class PlayerSetting {
         return BuildConfig.FEATURE_MPV;
     }
 
+    //播放内核宏：默认去掉 IJK（EXO + MPV 双内核），-PwithIjk=true 才带 IJK。
+    public static boolean hasIjk() {
+        return BuildConfig.FEATURE_IJK;
+    }
+
     public static int sanitizePlayer(int player) {
         if (player == MPV && !hasMpv()) return EXO;
+        if (player == IJK && !hasIjk()) return EXO;
         return player == IJK || player == MPV ? player : EXO;
     }
 
     public static int nextPlayer(int player) {
         int current = sanitizePlayer(player);
-        if (!hasMpv()) return current == IJK ? EXO : IJK;
-        return switch (current) {
+        if (hasIjk() && hasMpv()) return switch (current) {
             case EXO -> IJK;
             case IJK -> MPV;
             default -> EXO;
         };
+        if (hasIjk()) return current == IJK ? EXO : IJK;
+        if (hasMpv()) return current == MPV ? EXO : MPV;
+        return EXO;
     }
 
     public static int getRender() {

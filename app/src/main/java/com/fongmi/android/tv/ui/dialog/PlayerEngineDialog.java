@@ -36,6 +36,8 @@ public final class PlayerEngineDialog extends BaseBottomSheetDialog {
     protected void initView() {
         //lite 精简版无 MPV 内核，隐藏对应选项。
         binding.mpv.setVisibility(PlayerSetting.hasMpv() ? View.VISIBLE : View.GONE);
+        //FEATURE_IJK=false 时隐藏 IJK 选项。
+        binding.ijk.setVisibility(PlayerSetting.hasIjk() ? View.VISIBLE : View.GONE);
         setSelected();
         getSelectedView().requestFocus();
     }
