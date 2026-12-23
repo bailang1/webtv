@@ -5,6 +5,8 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -15,9 +17,16 @@ import com.fongmi.android.tv.databinding.AdapterSiteBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteBlockSetting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
+import com.fongmi.android.tv.utils.SiteSpeedTester;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.List;
 import java.util.Locale;
 
@@ -28,6 +37,10 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     private final List<Site> mItems;
     private boolean firstBindLogged;
     private int type;
+    private final Map<String, String> latency = new ConcurrentHashMap<>();
+    private final Set<String> latencyTesting = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private static final ExecutorService LATENCY_POOL = Executors.newFixedThreadPool(3);
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     public SiteAdapter(OnClickListener listener) {
         this.listener = listener;
@@ -43,7 +56,50 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
 
     public void setType(int type) {
         this.type = type;
+        if (type == 0) startLatencyAll();
         notifyDataSetChanged();
+    }
+
+    private void startLatencyAll() {
+        for (Site site : allItems) startLatency(site);
+    }
+
+    private void startLatency(Site item) {
+        String key = item.getKey();
+        if (latency.containsKey(key) || !latencyTesting.add(key)) return;
+        LATENCY_POOL.execute(() -> {
+            String result = SiteSpeedTester.test(item);
+            latency.put(key, result);
+            latencyTesting.remove(key);
+            MAIN.post(() -> {
+                for (int i = 0; i < mItems.size(); i++) {
+                    if (key.equals(mItems.get(i).getKey())) { notifyItemChanged(i); break; }
+                }
+            });
+        });
+    }
+
+    private void bindLatency(ViewHolder holder, Site item) {
+        String value = latency.get(item.getKey());
+        if (value == null) {
+            holder.binding.latency.setText("测速中");
+            holder.binding.latency.setTextColor(0xFF9E9E9E);
+        } else {
+            holder.binding.latency.setText(value);
+            holder.binding.latency.setTextColor(latencyColor(value));
+        }
+    }
+
+    private int latencyColor(String value) {
+        if (value.endsWith(" ms")) {
+            try {
+                long ms = Long.parseLong(value.substring(0, value.length() - 3).trim());
+                if (ms < 500) return 0xFF66DB8F;
+                if (ms < 1500) return 0xFFF0C24B;
+                return 0xFFFF7B7B;
+            } catch (NumberFormatException ignored) {}
+        }
+        return 0xFFFF7B7B;
     }
 
     public void filter(String keyword) {
@@ -96,6 +152,8 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         holder.binding.getRoot().setSelected(item.isSelected());
         holder.binding.getRoot().setOnFocusChangeListener((v, hasFocus) -> holder.binding.text.setSelected(hasFocus || item.isSelected()));
         holder.binding.check.setVisibility(type == 0 ? View.GONE : View.VISIBLE);
+        holder.binding.latency.setVisibility(type == 0 ? View.VISIBLE : View.GONE);
+        if (type == 0) bindLatency(holder, item);
         holder.binding.getRoot().setOnLongClickListener(v -> setLongListener(item));
         holder.binding.getRoot().setOnClickListener(v -> setListener(item, position));
         holder.binding.text.setGravity(Gravity.CENTER);
