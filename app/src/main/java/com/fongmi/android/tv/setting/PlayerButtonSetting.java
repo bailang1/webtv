@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import androidx.annotation.StringRes;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.utils.Prefers;
 
 import java.util.ArrayList;
@@ -42,25 +43,28 @@ public class PlayerButtonSetting {
 
     private static final String ORDER = "player_button_order";
     private static final String HIDDEN = "player_button_hidden";
+    private static final String NONE = "-";
+    // TV 默认只显示这些（顺序即默认顺序）：上集/下集/倍速 -> 片头/片尾 -> 字幕/弹幕 -> 重试(刷新)/重播 -> 硬解/音轨/视轨
+    private static final List<String> DEFAULT_VISIBLE = List.of(PREV, NEXT, SPEED, OPENING, ENDING, TEXT, DANMAKU, RESET, REPLAY, DECODE, AUDIO, VIDEO);
     private static final List<Item> DEFAULT = List.of(
-            new Item(NEXT, R.string.play_next),
             new Item(PREV, R.string.play_prev),
+            new Item(NEXT, R.string.play_next),
+            new Item(SPEED, R.string.play_speed),
+            new Item(OPENING, R.string.play_op),
+            new Item(ENDING, R.string.play_ed),
+            new Item(TEXT, R.string.play_track_text),
+            new Item(DANMAKU, R.string.danmaku),
             new Item(RESET, R.string.play_reset),
             new Item(REPLAY, R.string.play_replay),
+            new Item(DECODE, R.string.play_decode),
+            new Item(AUDIO, R.string.play_track_audio),
+            new Item(VIDEO, R.string.play_track_video),
             new Item(CHANGE, R.string.play_change),
             new Item(FULLSCREEN, R.string.play_fullscreen),
             new Item(PLAYER, R.string.play_exo),
-            new Item(DECODE, R.string.play_decode),
-            new Item(SPEED, R.string.play_speed),
             new Item(SCALE, R.string.play_scale),
             new Item(LUT, R.string.play_lut),
             new Item(SHARE, R.string.play_share),
-            new Item(TEXT, R.string.play_track_text),
-            new Item(AUDIO, R.string.play_track_audio),
-            new Item(VIDEO, R.string.play_track_video),
-            new Item(OPENING, R.string.play_op),
-            new Item(ENDING, R.string.play_ed),
-            new Item(DANMAKU, R.string.danmaku),
             new Item(CHAPTER, R.string.play_chapter),
             new Item(TITLE, R.string.play_title),
             new Item(REPEAT, R.string.play_repeat));
@@ -94,7 +98,7 @@ public class PlayerButtonSetting {
         Set<String> hidden = getHidden();
         if (visible) hidden.remove(id);
         else hidden.add(id);
-        Prefers.put(HIDDEN, join(hidden));
+        Prefers.put(HIDDEN, hidden.isEmpty() ? NONE : join(hidden));
     }
 
     public static void move(String id, int offset) {
@@ -121,24 +125,29 @@ public class PlayerButtonSetting {
 
     public static void applyOrder(ViewGroup container, Map<String, View> views) {
         if (container == null) return;
-        if (Prefers.getString(ORDER).isEmpty()) {
-            applyVisibility(views);
-            return;
-        }
+        List<View> children = new ArrayList<>();
+        for (int i = 0; i < container.getChildCount(); i++) children.add(container.getChildAt(i));
         List<View> ordered = new ArrayList<>();
         for (String id : getOrder()) {
             View view = views.get(id);
             if (view != null) ordered.add(view);
         }
-        for (View view : ordered) if (view.getParent() == container) container.removeView(view);
-        for (View view : ordered) container.addView(view);
+        List<View> result = new ArrayList<>();
+        int index = 0;
+        for (View child : children) {
+            if (views.containsValue(child)) { if (index < ordered.size()) result.add(ordered.get(index++)); }
+            else result.add(child);
+        }
+        while (index < ordered.size()) result.add(ordered.get(index++));
+        container.removeAllViews();
+        for (View view : result) container.addView(view);
         applyVisibility(views);
     }
 
     public static void applyVisibility(Map<String, View> views) {
         Set<String> hidden = getHidden();
         for (Map.Entry<String, View> entry : views.entrySet()) {
-            if (hidden.contains(entry.getKey())) entry.getValue().setVisibility(View.GONE);
+            entry.getValue().setVisibility(hidden.contains(entry.getKey()) ? View.GONE : View.VISIBLE);
         }
     }
 
@@ -151,7 +160,13 @@ public class PlayerButtonSetting {
 
     private static Set<String> getHidden() {
         Set<String> hidden = new HashSet<>();
-        for (String id : split(Prefers.getString(HIDDEN))) if (contains(id)) hidden.add(id);
+        String value = Prefers.getString(HIDDEN);
+        if (value == null || value.isEmpty()) {
+            if (Util.isLeanback()) for (Item item : DEFAULT) if (!DEFAULT_VISIBLE.contains(item.id())) hidden.add(item.id());
+            return hidden;
+        }
+        if (NONE.equals(value)) return hidden;
+        for (String id : split(value)) if (contains(id)) hidden.add(id);
         return hidden;
     }
 

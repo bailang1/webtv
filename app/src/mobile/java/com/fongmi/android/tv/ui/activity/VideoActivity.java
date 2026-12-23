@@ -500,7 +500,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setVideoView() {
-        mBinding.control.action.danmaku.setVisibility(DanmakuSetting.isLoad() ? View.VISIBLE : View.GONE);
+        setActionVisible(PlayerButtonSetting.DANMAKU, mBinding.control.action.danmaku, DanmakuSetting.isLoad());
         mBinding.control.action.reset.setText(ResUtil.getStringArray(R.array.select_reset)[Setting.getReset()]);
         mBinding.video.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> mPiP.update(this, view));
         setLut();
@@ -1792,14 +1792,18 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setTrackVisible() {
-        mBinding.control.action.text.setVisibility(player().haveTrack(C.TRACK_TYPE_TEXT) || player().isVod() ? View.VISIBLE : View.GONE);
-        mBinding.control.action.audio.setVisibility(player().haveTrack(C.TRACK_TYPE_AUDIO) ? View.VISIBLE : View.GONE);
-        mBinding.control.action.video.setVisibility(player().haveTrack(C.TRACK_TYPE_VIDEO) ? View.VISIBLE : View.GONE);
+        setActionVisible(PlayerButtonSetting.TEXT, mBinding.control.action.text, player().haveTrack(C.TRACK_TYPE_TEXT) || player().isVod());
+        setActionVisible(PlayerButtonSetting.AUDIO, mBinding.control.action.audio, player().haveTrack(C.TRACK_TYPE_AUDIO));
+        setActionVisible(PlayerButtonSetting.VIDEO, mBinding.control.action.video, player().haveTrack(C.TRACK_TYPE_VIDEO));
+    }
+
+    private void setActionVisible(String id, View view, boolean visible) {
+        view.setVisibility(visible && PlayerButtonSetting.isVisible(id) ? View.VISIBLE : View.GONE);
     }
 
     private void setTitleVisible() {
-        mBinding.control.action.title.setVisibility(player().haveTitle() ? View.VISIBLE : View.GONE);
-        mBinding.control.action.chapter.setVisibility(player().haveChapter() ? View.VISIBLE : View.GONE);
+        setActionVisible(PlayerButtonSetting.TITLE, mBinding.control.action.title, player().haveTitle());
+        setActionVisible(PlayerButtonSetting.CHAPTER, mBinding.control.action.chapter, player().haveChapter());
     }
 
     private void setSizeText() {
