@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">影视</string>
+    <string name="app_name">影视剧</string>
     <string name="double_back_exit">再按一次返回退出app</string>
     <string name="exit_confirm_title">确定退出应用？</string>
     <string name="exit_confirm_message">当前页面将关闭；如果正在播放，会继续留在后台。</string>

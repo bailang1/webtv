@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">TV</string>
+    <string name="app_name">影视剧</string>
     <string name="double_back_exit">Press back again to exit</string>
     <string name="exit_confirm_title">Exit app?</string>
     <string name="exit_confirm_message">The current page will close. Background playback will continue if it is running.</string>
