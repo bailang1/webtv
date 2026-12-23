@@ -615,7 +615,7 @@ public class Manage implements Process {
             String name = path.substring(path.lastIndexOf('/') + 1).trim();
             if (!name.isEmpty()) return name + ".zip";
         }
-        return "webhtv-files.zip";
+        return "影视剧-files.zip";
     }
 
     private void addDownloadHeader(Response response, String name) {

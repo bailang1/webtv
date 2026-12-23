@@ -217,7 +217,7 @@
     <string name="about_message">Version %1$s (%2$d)
 Build: %3$s / %4$s
 
-WebHomeTV is a player shell. It does not include content sources. Please use lawful configurations.</string>
+影视剧 is a player shell. It does not include content sources. Please use lawful configurations.</string>
     <string name="about_check_update">Check update</string>
     <string name="site_block">Blocked sites</string>
     <string name="playback_sync">Viewing record sync</string>
@@ -536,7 +536,7 @@ WebHomeTV is a player shell. It does not include content sources. Please use law
     <string name="sync_device_mobile">Phone</string>
     <string name="sync_device_tv">TV</string>
     <string name="sync_discovering">Discovering devices...</string>
-    <string name="sync_no_device">No device found. Keep both devices on the same LAN with WebHTV open, then refresh.</string>
+    <string name="sync_no_device">No device found. Keep both devices on the same LAN with 影视剧 open, then refresh.</string>
     <string name="local_network_permission_denied">Local network access is required to discover, sync with, or cast to devices on your LAN. Allow it in system settings and try again.</string>
     <string name="sync_selected">Selected: %1$s · %2$s</string>
     <string name="sync_start">Start sync</string>
@@ -1055,7 +1055,7 @@ WebHomeTV is a player shell. It does not include content sources. Please use law
     <string name="playback_webhook_delete_message">Delete %1$s?</string>
     <string name="playback_webhook_url_invalid">Endpoint URL must start with http</string>
     <string name="playback_webhook_privacy_title">Viewing record sync privacy notice</string>
-    <string name="playback_webhook_privacy_message">Webhook reporting sends your viewing record, including title, progress, and history deletion operations, to the server you configure.\n\nThe app does not collect or forward this data to other parties. You can disable or delete endpoints at any time. If a server token is set, it is sent in the X-WebHTV-Token header so your server can group and verify reports.</string>
+    <string name="playback_webhook_privacy_message">Webhook reporting sends your viewing record, including title, progress, and history deletion operations, to the server you configure.\n\nThe app does not collect or forward this data to other parties. You can disable or delete endpoints at any time. If a server token is set, it is sent in the request header so your server can group and verify reports.</string>
     <string-array name="playback_webhook_field_descriptions">
         <item>Local vod configuration id. Not stable across devices.</item>
         <item>Stable vod configuration key, used to separate different interfaces.</item>
@@ -1156,7 +1156,7 @@ WebHomeTV is a player shell. It does not include content sources. Please use law
     <string name="apk_push_progress">Pushing APK · %1$d%% · %2$s / %3$s</string>
     <string name="apk_push_read_failed">Unable to read the selected APK</string>
     <string name="apk_push_ready">Push APK · %1$s · %2$s</string>
-    <string name="apk_push_receiver_unsupported">The receiving device does not support APK push. Update WebHTV first.</string>
+    <string name="apk_push_receiver_unsupported">The receiving device does not support APK push. Update 影视剧 first.</string>
     <string name="apk_push_select_device">Push APK · Select receiving device</string>
     <string name="apk_push_success">APK sent. Confirm installation on the receiving device.</string>
     <string name="apk_push_url_failed">APK link push failed</string>
@@ -1167,7 +1167,7 @@ WebHomeTV is a player shell. It does not include content sources. Please use law
     <string name="apk_push_url_send">Send link</string>
     <string name="apk_push_url_sent">Link sent. The TV is downloading the APK.</string>
     <string name="apk_push_url_target">Push APK link · %1$s</string>
-    <string name="apk_push_url_unsupported">The receiving device does not support APK link push. Update WebHTV first.</string>
+    <string name="apk_push_url_unsupported">The receiving device does not support APK link push. Update 影视剧 first.</string>
     <string name="control_scale">Scale</string>
     <string name="control_speed">Speed</string>
     <string name="control_track">Track</string>

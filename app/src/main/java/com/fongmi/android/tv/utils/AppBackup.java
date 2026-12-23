@@ -261,7 +261,7 @@ public final class AppBackup {
 
     private static String manifest(SyncFiles.Archive shared, LoginStateSync.Archive login, int customCspSourceFiles, int customCspFiles, int webHomeExtensionPrefs, int webHomeExtensionSources, String warning) {
         JsonObject object = new JsonObject();
-        object.addProperty("app", "WebHTV");
+        object.addProperty("app", "影视剧");
         object.addProperty("version", 3);
         object.addProperty("createdAt", System.currentTimeMillis());
         object.addProperty("sharedFiles", shared == null ? 0 : shared.getCount());

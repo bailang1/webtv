@@ -313,9 +313,9 @@ public class MpvConfigDialog extends BaseAlertDialog implements MpvConfigProfile
     @Override
     public void onText(String name) {
         String template;
-        if (MpvConfigStore.TARGET_SCRIPTS.equals(target)) template = "-- WebHTV MPV script\n\n";
-        else if (MpvConfigStore.TARGET_INPUT_CONF.equals(target)) template = "# WebHTV input.conf\n\n";
-        else template = "# WebHTV mpv.conf\n\n";
+        if (MpvConfigStore.TARGET_SCRIPTS.equals(target)) template = "-- 影视剧 MPV script\n\n";
+        else if (MpvConfigStore.TARGET_INPUT_CONF.equals(target)) template = "# 影视剧 input.conf\n\n";
+        else template = "# 影视剧 mpv.conf\n\n";
         String displayName = TextUtils.isEmpty(name) ? getString(R.string.mpv_config_untitled) : name;
         showEditor(target, null, displayName, template, true);
     }

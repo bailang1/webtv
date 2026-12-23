@@ -140,7 +140,7 @@
     <string name="about_message">版本 %1$s (%2$d)
 构建：%3$s / %4$s
 
-WebHomeTV 是播放器壳子，不内置内容源，请使用合法配置。</string>
+影视剧 是播放器壳子，不内置内容源，请使用合法配置。</string>
     <string name="about_check_update">检查更新</string>
     <string name="site_block">站点屏蔽</string>
     <string name="playback_sync">观影记录同步</string>
@@ -469,7 +469,7 @@ WebHomeTV 是播放器壳子，不内置内容源，请使用合法配置。</st
     <string name="sync_device_mobile">手机</string>
     <string name="sync_device_tv">电视</string>
     <string name="sync_discovering">正在发现设备...</string>
-    <string name="sync_no_device">未发现设备，请确认两台设备在同一局域网并已打开 WebHTV，然后刷新。</string>
+    <string name="sync_no_device">未发现设备，请确认两台设备在同一局域网并已打开 影视剧，然后刷新。</string>
     <string name="local_network_permission_denied">发现、同步或投屏到局域网设备需要“本地网络”权限。请在系统设置中允许后重试。</string>
     <string name="sync_selected">已选择：%1$s · %2$s</string>
     <string name="sync_start">开始同步</string>
@@ -963,7 +963,7 @@ WebHomeTV 是播放器壳子，不内置内容源，请使用合法配置。</st
     <string name="playback_webhook_delete_message">删除 %1$s？</string>
     <string name="playback_webhook_url_invalid">端点 URL 必须以 http 开头</string>
     <string name="playback_webhook_privacy_title">观影记录同步隐私声明</string>
-    <string name="playback_webhook_privacy_message">Webhook 上报会把您的观影记录（包括影片名称、播放进度和历史删除操作）发送到您配置的服务器。\n\nApp 不会收集或转发给第三方；您可以随时停用或删除端点。填写服务端 Token 后会通过 X-WebHTV-Token 请求头发送，方便您的服务器分组和校验上报。</string>
+    <string name="playback_webhook_privacy_message">Webhook 上报会把您的观影记录（包括影片名称、播放进度和历史删除操作）发送到您配置的服务器。\n\nApp 不会收集或转发给第三方；您可以随时停用或删除端点。填写服务端 Token 后会在请求头里携带，方便您的服务器分组和校验上报。</string>
     <string-array name="playback_webhook_field_descriptions">
         <item>本地点播配置 id，跨设备不稳定。</item>
         <item>点播接口稳定 key，用于区分不同接口。</item>
@@ -1112,7 +1112,7 @@ WebHomeTV 是播放器壳子，不内置内容源，请使用合法配置。</st
     <string name="apk_push_progress">推送apk · %1$d%% · %2$s / %3$s</string>
     <string name="apk_push_read_failed">无法读取所选APK</string>
     <string name="apk_push_ready">推送apk · %1$s · %2$s</string>
-    <string name="apk_push_receiver_unsupported">接收设备不支持APK推送，请先更新WebHTV</string>
+    <string name="apk_push_receiver_unsupported">接收设备不支持APK推送，请先更新影视剧</string>
     <string name="apk_push_select_device">推送apk · 选择接收设备</string>
     <string name="apk_push_success">APK已发送，请在接收设备确认安装</string>
     <string name="apk_push_url_failed">APK 链接推送失败</string>
@@ -1123,7 +1123,7 @@ WebHomeTV 是播放器壳子，不内置内容源，请使用合法配置。</st
     <string name="apk_push_url_send">发送链接</string>
     <string name="apk_push_url_sent">链接已发送，电视正在下载 APK</string>
     <string name="apk_push_url_target">链接推送 APK · %1$s</string>
-    <string name="apk_push_url_unsupported">接收设备不支持链接推送 APK，请先更新 WebHTV</string>
+    <string name="apk_push_url_unsupported">接收设备不支持链接推送 APK，请先更新 影视剧</string>
     <string name="control_scale">缩放</string>
     <string name="control_speed">倍速</string>
     <string name="control_track">轨道</string>

@@ -774,7 +774,7 @@ function downloadArchive(paths) {
     if (blockOfflineRemote(archiveApi(), targetParam())) return;
     const a = document.createElement('a');
     a.href = archiveApi() + '?' + query;
-    a.download = paths.length === 1 ? (paths[0].split('/').filter(Boolean).pop() || 'files') + '.zip' : 'webhtv-files.zip';
+    a.download = paths.length === 1 ? (paths[0].split('/').filter(Boolean).pop() || 'files') + '.zip' : '影视剧-files.zip';
     document.body.appendChild(a);
     a.click();
     a.remove();
