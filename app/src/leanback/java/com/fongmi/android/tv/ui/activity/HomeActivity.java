@@ -874,12 +874,21 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         } else if (mBinding.recycler.getSelectedPosition() != 0) {
             mBinding.recycler.scrollToPosition(0);
         } else {
-            showExitConfirmation();
+            handleBackExit();
         }
     }
 
-    private void showExitConfirmation() {
-        ExitConfirmDialog.create(this::confirmExit).show(this);
+    private long mLastBackTime;
+
+    private void handleBackExit() {
+        long now = System.currentTimeMillis();
+        if (now - mLastBackTime < 2000L) {
+            mLastBackTime = 0;
+            confirmExit();
+        } else {
+            mLastBackTime = now;
+            Notify.show(R.string.double_back_exit);
+        }
     }
 
     private void confirmExit() {

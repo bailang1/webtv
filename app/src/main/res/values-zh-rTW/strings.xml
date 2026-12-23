@@ -2,6 +2,7 @@
 
     <!-- App -->
     <string name="app_name">影視</string>
+    <string name="double_back_exit">再按一次返回鍵退出app</string>
     <string name="exit_confirm_title">確定退出應用？</string>
     <string name="exit_confirm_message">目前頁面將關閉；如果正在播放，會繼續留在後台。</string>
     <string name="exit_confirm_positive">確認退出</string>
