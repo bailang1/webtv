@@ -7,7 +7,7 @@
     android:layout_height="48dp"
     android:layout_marginBottom="8dp"
     android:addStatesFromChildren="true"
-    android:background="@drawable/selector_git_cloud_card"
+    android:background="@drawable/selector_player_button_row"
     android:descendantFocusability="afterDescendants"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -21,7 +21,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="#202124"
+        android:textColor="#FFFFFF"
         android:textSize="15sp"
         tools:text="倍速" />
 
@@ -29,13 +29,13 @@
         android:id="@+id/visible"
         android:layout_width="40dp"
         android:layout_height="36dp"
-        android:background="@drawable/selector_dialog_switch"
+        android:background="@drawable/selector_player_button_switch"
         android:contentDescription="@string/setting_show"
         android:focusable="true"
         android:padding="8dp"
         android:scaleType="center"
         android:src="@drawable/ic_player_button_visible"
-        app:tint="@color/dialog_tonal_button_text" />
+        app:tint="#FFFFFF" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/up"
@@ -48,13 +48,13 @@
         android:minWidth="0dp"
         android:paddingStart="0dp"
         android:paddingEnd="0dp"
-        android:textColor="@color/dialog_tonal_button_text"
-        app:backgroundTint="@color/dialog_tonal_button_bg"
+        android:textColor="#FFFFFF"
+        app:backgroundTint="#26FFFFFF"
         app:icon="@drawable/ic_player_button_up"
         app:iconGravity="textStart"
         app:iconPadding="0dp"
         app:iconSize="18dp"
-        app:iconTint="@color/dialog_tonal_button_text" />
+        app:iconTint="#FFFFFF" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/down"
@@ -67,12 +67,12 @@
         android:minWidth="0dp"
         android:paddingStart="0dp"
         android:paddingEnd="0dp"
-        android:textColor="@color/dialog_tonal_button_text"
-        app:backgroundTint="@color/dialog_tonal_button_bg"
+        android:textColor="#FFFFFF"
+        app:backgroundTint="#26FFFFFF"
         app:icon="@drawable/ic_player_button_down"
         app:iconGravity="textStart"
         app:iconPadding="0dp"
         app:iconSize="18dp"
-        app:iconTint="@color/dialog_tonal_button_text" />
+        app:iconTint="#FFFFFF" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

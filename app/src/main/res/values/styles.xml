@@ -54,6 +54,15 @@
         <item name="isLightTheme">true</item>
     </style>
 
+    <style name="ThemeOverlay.WebHTV.DarkDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:colorBackground">#1B1E26</item>
+        <item name="colorSurface">#1B1E26</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#B8BCC6</item>
+        <item name="colorPrimary">@color/theme_green</item>
+        <item name="isLightTheme">false</item>
+    </style>
+
     <style name="ThemeOverlay.WebHTV.LightDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="android:colorBackground">@color/white</item>
         <item name="colorSurface">@color/white</item>
