@@ -20,6 +20,19 @@ public final class DisplaySettings {
     private DisplaySettings() {
     }
 
+
+    public static String systemLanguage() {
+        Locale locale = Locale.getDefault();
+        if (locale == null) return LANGUAGE_ENGLISH;
+        if ("zh".equalsIgnoreCase(locale.getLanguage())) {
+            String script = locale.getScript();
+            String country = locale.getCountry();
+            if ("Hant".equalsIgnoreCase(script) || "TW".equalsIgnoreCase(country) || "HK".equalsIgnoreCase(country) || "MO".equalsIgnoreCase(country)) return LANGUAGE_TRADITIONAL;
+            return LANGUAGE_SIMPLIFIED;
+        }
+        return LANGUAGE_ENGLISH;
+    }
+
     public static String normalizeLanguage(String value) {
         if (value == null || value.trim().isEmpty()) return LANGUAGE_ENGLISH;
         String tag = value.trim().replace('_', '-');
