@@ -460,6 +460,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         mBinding.control.action.text.setDownListener(this::onSubtitleClick);
         mBinding.control.action.next.setOnClickListener(view -> checkNext());
         mBinding.control.action.prev.setOnClickListener(view -> checkPrev());
+        mBinding.control.action.playpause.setOnClickListener(view -> onPlayPause());
         mBinding.control.action.scale.setOnClickListener(view -> onScale());
         mBinding.control.action.lut.setOnClickListener(view -> onLut());
         mBinding.control.action.share.setOnClickListener(view -> onShare());
@@ -634,6 +635,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         mActionButtons = new HashMap<>();
         addActionButton(PlayerButtonSetting.NEXT, mBinding.control.action.next);
         addActionButton(PlayerButtonSetting.PREV, mBinding.control.action.prev);
+        addActionButton(PlayerButtonSetting.PLAY_PAUSE, mBinding.control.action.playpause);
         addActionButton(PlayerButtonSetting.RESET, mBinding.control.action.reset);
         addActionButton(PlayerButtonSetting.REPLAY, mBinding.control.action.replay);
         addActionButton(PlayerButtonSetting.CHANGE, mBinding.control.action.change2);
@@ -1471,7 +1473,9 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     private void showControl(View view) {
         if (mOsd != null) mOsd.setControlsVisible(true);
         showTopInfo();
+        mBinding.control.action.playpause.setImageResource(player().isPlaying() ? R.drawable.ic_audio_pause : R.drawable.ic_audio_play);
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
+
         view.requestFocus();
         setR1Callback();
     }
@@ -1753,6 +1757,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
     @Override
     protected void onPlayingChanged(boolean isPlaying) {
         PlaybackEventCollector.get().onIsPlayingChanged(player(), isPlaying);
+        mBinding.control.action.playpause.setImageResource(isPlaying ? R.drawable.ic_audio_pause : R.drawable.ic_audio_play);
         if (mAudio != null) mAudio.onPlayingChanged(isPlaying);
         if (isPlaying) {
             hideCenter();
@@ -1970,6 +1975,12 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
 
     private void onPaused() {
         controller().pause();
+    }
+
+    private void onPlayPause() {
+        if (player().isPlaying()) onPaused();
+        else onPlay();
+        mBinding.control.action.playpause.setImageResource(player().isPlaying() ? R.drawable.ic_audio_pause : R.drawable.ic_audio_play);
     }
 
     private void onPlay() {

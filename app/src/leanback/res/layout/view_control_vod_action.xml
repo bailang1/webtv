@@ -13,18 +13,27 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <com.google.android.material.textview.MaterialTextView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/next"
-            style="@style/Control"
+            style="@style/ControlIcon"
             android:layout_marginEnd="12dp"
             android:nextFocusLeft="@id/repeat"
-            android:text="@string/play_next" />
+            android:contentDescription="@string/play_next"
+            android:src="@drawable/ic_audio_next" />
 
-        <com.google.android.material.textview.MaterialTextView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/prev"
-            style="@style/Control"
+            style="@style/ControlIcon"
             android:layout_marginEnd="12dp"
-            android:text="@string/play_prev" />
+            android:contentDescription="@string/play_prev"
+            android:src="@drawable/ic_audio_prev" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/playpause"
+            style="@style/ControlIcon"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/desc_play"
+            android:src="@drawable/ic_audio_pause" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/reset"

@@ -40,14 +40,16 @@ public class PlayerButtonSetting {
     public static final String CHANGE = "change2";
     public static final String REPLAY = "replay";
     public static final String CHAPTER = "chapter";
+    public static final String PLAY_PAUSE = "playpause";
 
     private static final String ORDER = "player_button_order";
     private static final String HIDDEN = "player_button_hidden";
     private static final String NONE = "-";
     // TV 默认只显示这些（顺序即默认顺序）：上集/下集/倍速 -> 片头/片尾 -> 字幕/弹幕 -> 重试(刷新)/重播 -> 硬解/音轨/视轨
-    private static final List<String> DEFAULT_VISIBLE = List.of(PREV, NEXT, SPEED, OPENING, ENDING, TEXT, DANMAKU, RESET, REPLAY, DECODE, AUDIO, VIDEO);
+    private static final List<String> DEFAULT_VISIBLE = List.of(PREV, PLAY_PAUSE, NEXT, SPEED, OPENING, ENDING, TEXT, DANMAKU, RESET, REPLAY, DECODE, AUDIO, VIDEO);
     private static final List<Item> DEFAULT = List.of(
             new Item(PREV, R.string.play_prev),
+            new Item(PLAY_PAUSE, R.string.desc_play),
             new Item(NEXT, R.string.play_next),
             new Item(SPEED, R.string.play_speed),
             new Item(OPENING, R.string.play_op),
@@ -74,6 +76,7 @@ public class PlayerButtonSetting {
         List<String> order = getOrder();
         Set<String> hidden = getHidden();
         for (String id : order) {
+            if (PLAY_PAUSE.equals(id) && !Util.isLeanback()) continue;
             Item item = find(id);
             if (item != null) items.add(item.withVisible(!hidden.contains(id)));
         }
