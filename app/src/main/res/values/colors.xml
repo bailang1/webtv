@@ -1,6 +1,7 @@
 <resources>
 
     <color name="transparent">#00000000</color>
+    <color name="ic_launcher_bg">#EBE8EF</color>
     <color name="black">#000000</color>
     <color name="startup_background">#032B51</color>
     <color name="theme_green">#43A047</color>
