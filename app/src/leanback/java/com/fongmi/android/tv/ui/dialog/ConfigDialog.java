@@ -176,7 +176,8 @@ public class ConfigDialog extends BaseAlertDialog {
         if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) return;
         FragmentActivity activity = requireActivity();
         android.net.Uri pickedUri = result.getData().getData();
-        String path = Objects.toString(("content".equals(pickedUri.getScheme()) || android.provider.DocumentsContract.isDocumentUri(App.get(), pickedUri)) ? FileChooser.createFileFromUri(App.get(), pickedUri) : FileChooser.getPathFromUri(pickedUri), "");
+        // 只解析真实路径（document id → /storage/emulated/0/...），不要缓存快照：否则本地包更新后仍读旧文件（cattv 的 jar 缓存老问题）
+        String path = Objects.toString(FileChooser.getPathFromUri(pickedUri), "");
         if (TextUtils.isEmpty(path)) return;
         App.post(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
