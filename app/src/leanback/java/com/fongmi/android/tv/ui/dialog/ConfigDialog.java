@@ -177,7 +177,7 @@ public class ConfigDialog extends BaseAlertDialog {
         FragmentActivity activity = requireActivity();
         android.net.Uri pickedUri = result.getData().getData();
         // 只解析真实路径（document id → /storage/emulated/0/...），不要缓存快照：否则本地包更新后仍读旧文件（cattv 的 jar 缓存老问题）
-        String path = Objects.toString(FileChooser.getPathFromUri(pickedUri), "");
+        String path = Objects.toString(FileChooser.resolveConfigPath(App.get(), pickedUri), "");
         if (TextUtils.isEmpty(path)) return;
         App.post(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;

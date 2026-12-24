@@ -21,7 +21,16 @@ import com.fongmi.android.tv.ui.activity.FileActivity;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.security.MessageDigest;
+import java.util.Locale;
+import java.util.LinkedHashSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -99,29 +108,55 @@ public class FileChooser {
     }
 
     private static String getPathFromUri(Context context, Uri uri) {
-        if (uri == null) return null;
-        String path = null;
-        if (DocumentsContract.isDocumentUri(context, uri)) path = getPathFromDocumentUri(context, uri);
-        else if (ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) path = getDataColumn(context, uri);
-        else if (ContentResolver.SCHEME_FILE.equalsIgnoreCase(uri.getScheme())) path = uri.getPath();
+        String path = resolveRealPath(context, uri);
         return path != null ? URLDecoder.decode(path, StandardCharsets.UTF_8) : createFileFromUri(context, uri);
     }
 
+    private static String resolveRealPath(Context context, Uri uri) {
+        if (uri == null) return null;
+        if (DocumentsContract.isDocumentUri(context, uri)) return getPathFromDocumentUri(context, uri);
+        if (ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) return getDataColumn(context, uri);
+        if (ContentResolver.SCHEME_FILE.equalsIgnoreCase(uri.getScheme())) return uri.getPath();
+        return null;
+    }
+
+    /**
+     * 对齐 CatTV：能直读真实文件就用真实路径（本地包更新即刷新）；读不了才用 ContentResolver 读字节，
+     * 写进 app 私有 config 目录，并复制 "./" 引用的 jar/js/py。
+     */
+    public static String resolveConfigPath(Context context, Uri uri) {
+        String path = resolveRealPath(context, uri);
+        if (path != null && !path.isEmpty()) {
+            File f = new File(URLDecoder.decode(path, StandardCharsets.UTF_8));
+            if (f.isFile() && f.canRead()) return f.getAbsolutePath();
+        }
+        String copied = copyConfigWithRefs(context, uri, path);
+        return copied != null ? copied : getPathFromUri(context, uri);
+    }
+
+
     private static String getPathFromDocumentUri(Context context, Uri uri) {
         String docId = DocumentsContract.getDocumentId(uri);
-        String[] split = docId.split(":");
+        String[] split = docId.split(":", 2);
         if (isExternalStorageDocument(uri)) return getPath(docId, split);
         else if (isDownloadsDocument(uri)) return getPath(context, uri, docId);
         else if (isMediaDocument(uri)) return getPath(context, split);
-        else return null;
+        else return unknownDocIdPath(context, uri, docId);
+    }
+
+    private static String unknownDocIdPath(Context context, Uri uri, String docId) {
+        if (docId.startsWith("raw:")) return docId.substring(4);
+        if (docId.startsWith("msf:")) return getPath(context, uri, docId);
+        if (docId.toLowerCase(Locale.ROOT).startsWith("primary:")) return getPath(docId, docId.split(":", 2));
+        if (docId.startsWith("document:") || docId.startsWith("image:") || docId.startsWith("video:") || docId.startsWith("audio:")) return getPath(context, docId.split(":", 2));
+        return null;
     }
 
     private static String getPath(String docId, String[] split) {
-        if ("primary".equalsIgnoreCase(split[0])) {
-            return split.length > 1 ? Environment.getExternalStorageDirectory() + "/" + split[1] : Environment.getExternalStorageDirectory() + "/";
-        } else {
-            return "/storage/" + docId.replace(":", "/");
-        }
+        if (split.length < 2 || split[1].isEmpty()) return null;
+        if (split[1].startsWith("/")) return split[1];
+        if ("primary".equalsIgnoreCase(split[0])) return Environment.getExternalStorageDirectory() + "/" + split[1];
+        return "/storage/" + docId.replace(':', '/');
     }
 
     private static String getPath(Context context, Uri uri, String docId) {
@@ -252,5 +287,123 @@ public class FileChooser {
 
     private static boolean isMediaDocument(Uri uri) {
         return "com.android.providers.media.documents".equals(uri.getAuthority());
+    }
+
+    private static final long MAX_CONFIG_SIZE = 32L * 1024 * 1024;
+    private static final long MAX_REF_FILE_SIZE = 32L * 1024 * 1024;
+    private static final long MAX_REF_TOTAL_SIZE = 64L * 1024 * 1024;
+    private static final Pattern RELATIVE_REF = Pattern.compile("\"\\./([^\"\\\\]*)");
+
+    private static String copyConfigWithRefs(Context context, Uri uri, String resolvedPath) {
+        try {
+            byte[] data = readBytes(context, uri, MAX_CONFIG_SIZE);
+            if (data == null) return null;
+            String text = new String(data, StandardCharsets.UTF_8);
+            List<String> refs = relativeRefs(text);
+            File base = new File(context.getExternalFilesDir(null), "config");
+            File dir = refs.isEmpty() ? base : new File(base, md5(uri.toString()));
+            String name = getDisplayName(context, uri);
+            if (name == null || name.isEmpty()) return null;
+            File file = new File(dir, name);
+            if (!writeBytes(file, data)) return null;
+            File sourceDir = resolvedPath != null ? new File(resolvedPath).getParentFile() : null;
+            if (sourceDir != null && !refs.isEmpty()) copyRefs(sourceDir, dir, refs);
+            return file.getAbsolutePath();
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static List<String> relativeRefs(String text) {
+        LinkedHashSet<String> refs = new LinkedHashSet<>();
+        Matcher matcher = RELATIVE_REF.matcher(text);
+        while (matcher.find()) {
+            String raw = matcher.group(1);
+            int cut = raw.length();
+            for (char c : new char[]{';', '?', '#'}) { int i = raw.indexOf(c); if (i >= 0) cut = Math.min(cut, i); }
+            raw = raw.substring(0, cut);
+            if (raw.isEmpty() || raw.endsWith("/") || raw.contains("..")) continue;
+            refs.add(raw);
+        }
+        return new ArrayList<>(refs);
+    }
+
+    private static void copyRefs(File sourceDir, File destDir, List<String> refs) {
+        long total = 0;
+        for (String ref : refs) {
+            File source = new File(sourceDir, ref);
+            if (!source.isFile() || !source.canRead()) continue;
+            long size = source.length();
+            if (size > MAX_REF_FILE_SIZE || total + size > MAX_REF_TOTAL_SIZE) continue;
+            File target = new File(destDir, ref);
+            try {
+                copyFile(source, target);
+                total += size;
+            } catch (Throwable ignored) { }
+        }
+    }
+
+    private static void copyFile(File source, File target) throws Exception {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists()) parent.mkdirs();
+        try (InputStream input = new FileInputStream(source); OutputStream output = new FileOutputStream(target)) {
+            byte[] buffer = new byte[8192];
+            int length;
+            while ((length = input.read(buffer)) != -1) output.write(buffer, 0, length);
+        }
+    }
+
+    private static byte[] readBytes(Context context, Uri uri, long limit) {
+        try (InputStream input = context.getContentResolver().openInputStream(uri)) {
+            if (input == null) return null;
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            long total = 0;
+            int length;
+            while ((length = input.read(buffer)) != -1) {
+                total += length;
+                if (total > limit) return null;
+                output.write(buffer, 0, length);
+            }
+            return output.toByteArray();
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static boolean writeBytes(File file, byte[] data) {
+        try {
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            try (OutputStream output = new FileOutputStream(file)) { output.write(data); }
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static String getDisplayName(Context context, Uri uri) {
+        String name = getNameColumn(context, uri);
+        if (name == null) name = uri.getLastPathSegment();
+        if (name == null) return null;
+        name = new File(name).getName();
+        StringBuilder clean = new StringBuilder();
+        for (int i = 0; i < name.length() && clean.length() < 128; i++) {
+            char c = name.charAt(i);
+            if (!Character.isISOControl(c)) clean.append(c);
+        }
+        return clean.length() == 0 ? null : clean.toString();
+    }
+
+    private static String md5(String text) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("MD5");
+            byte[] bytes = digest.digest(text.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : bytes) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Throwable e) {
+            return null;
+        }
     }
 }
