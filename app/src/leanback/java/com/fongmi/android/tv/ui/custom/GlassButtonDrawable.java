@@ -108,6 +108,20 @@ public class GlassButtonDrawable extends Drawable {
     /** 液态玻璃：soft 底图 + LiquidGlassLens 倒角折射（CONTROL 表面参数）。 */
     private void drawLiquid(Canvas canvas, float r) {
         View host = getCallback() instanceof View ? (View) getCallback() : null;
+        if (host != null && host.getRootView() != null) {
+            View root = host.getRootView();
+            QuickControlGlass glass = DesktopGlass.sample(host);
+            if (glass != null) {
+                int[] gr = new int[2], gh = new int[2];
+                root.getLocationOnScreen(gr); host.getLocationOnScreen(gh);
+                float hx = host.getScaleX(), hy = host.getScaleY();
+                float sx = root.getScaleX() * hx, sy = root.getScaleY() * hy;
+                if (sx > 0 && sy > 0 && glass.alignCrop(Math.round((gr[0] - gh[0]) / sx), Math.round((gr[1] - gh[1]) / sy), Math.round(root.getWidth() / hx), Math.round(root.getHeight() / hy))) {
+                    glass.draw(canvas, rect, r, density, lens);
+                    return;
+                }
+            }
+        }
         GlassBackdrop.Prepared p = host == null ? null : GlassBackdrop.prepared(host);
         if (p == null || p.soft == null || p.soft.isRecycled()) {
             drawOriginal(canvas);

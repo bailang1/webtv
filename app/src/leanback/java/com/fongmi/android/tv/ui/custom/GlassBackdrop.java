@@ -42,6 +42,10 @@ public final class GlassBackdrop {
     };
 
     /** 实时跟随背景：每 500ms 重采一次窗口，画面没变（签名相同）就跳过。 */
+    static View rootView() { return rootRef.get(); }
+
+    static Bitmap shot() { return shot; }
+
     public static void watch(View host) {
         View root = host.getRootView();
         if (root == null) return;
@@ -157,7 +161,7 @@ public final class GlassBackdrop {
                 bmp.recycle();
                 return;
             }
-            lastSig = sig;
+            lastSig = sig; DesktopGlass.invalidate();
             if (shot != null && shot != bmp && !shot.isRecycled()) shot.recycle();
             shot = bmp;
             prepared = null;
