@@ -27,6 +27,7 @@ import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.QRCode;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.utils.Path;
+import com.github.catvod.utils.Prefers;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.greenrobot.eventbus.EventBus;
@@ -178,6 +179,10 @@ public class ConfigDialog extends BaseAlertDialog {
         android.net.Uri pickedUri = result.getData().getData();
         // 只解析真实路径（document id → /storage/emulated/0/...），不要缓存快照：否则本地包更新后仍读旧文件（cattv 的 jar 缓存老问题）
         String path = Objects.toString(FileChooser.resolveConfigPath(App.get(), pickedUri), "");
+        if (!TextUtils.isEmpty(path)) {
+            Prefers.put("config_pick_uri", pickedUri.toString());
+            try { activity.getContentResolver().takePersistableUriPermission(pickedUri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Throwable ignored) { }
+        }
         if (TextUtils.isEmpty(path)) return;
         App.post(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;

@@ -4,6 +4,7 @@ import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.SearchManager;
 import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -80,16 +81,20 @@ import com.fongmi.android.tv.ui.presenter.ProgressPresenter;
 import com.fongmi.android.tv.ui.presenter.VodPresenter;
 import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.FileChooser;
+import com.fongmi.android.tv.utils.ConfigImport;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.LocalNetworkPermission;
 import com.fongmi.android.tv.utils.NsdDeviceDiscovery;
 import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.web.HomeWebController;
 import com.github.catvod.crawler.SpiderDebug;
+import com.github.catvod.utils.Prefers;
+import com.github.catvod.utils.Path;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.github.catvod.net.OkHttp;
 import com.google.common.collect.Lists;
@@ -657,6 +662,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         else if (item.getResId() == R.string.home_push) PushActivity.start(this);
         else if (item.getResId() == R.string.home_search) SearchActivity.start(this);
         else if (item.getResId() == R.string.home_setting) SettingActivity.start(this);
+        else if (item.getResId() == R.string.home_refresh) refreshConfig();
     }
 
     private void showMoreMenu() {
@@ -665,6 +671,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         items.add(Func.create(R.string.home_search));
         items.add(Func.create(R.string.home_keep));
         items.add(Func.create(R.string.home_push));
+        items.add(Func.create(R.string.home_refresh));
         items.add(Func.create(R.string.home_setting));
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -774,6 +781,21 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
                 Notify.show(msg);
                 showContent();
             }
+        });
+    }
+
+    private void refreshConfig() {
+        String uri = Prefers.getString("config_pick_uri", "");
+        if (TextUtils.isEmpty(uri)) {
+            reloadConfig();
+            return;
+        }
+        Task.execute(() -> {
+            String path = FileChooser.resolveConfigPath(App.get(), Uri.parse(uri));
+            App.post(() -> {
+                if (!TextUtils.isEmpty(path)) Prefers.put("config_refresh_path", path);
+                reloadConfig();
+            });
         });
     }
 
