@@ -37,7 +37,7 @@ public final class GlassBackdrop {
             if (!watching) return;
             View root = rootRef.get();
             if (root != null) captureIfChanged(root);
-            TICK.postDelayed(this, 500);
+            TICK.postDelayed(this, com.fongmi.android.tv.setting.Setting.GLASS_LIQUID.equals(com.fongmi.android.tv.setting.Setting.getGlassStyle()) ? 150 : 350);
         }
     };
 

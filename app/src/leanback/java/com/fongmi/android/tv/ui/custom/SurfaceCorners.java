@@ -45,4 +45,14 @@ final class SurfaceCorners {
         path.cubicTo(l + bx, t, l + ax, t, l + ex, t);
         path.close();
     }
+
+    private static final ThreadLocal<Path> DRAW_PATH = new ThreadLocal<Path>() {
+        @Override protected Path initialValue() { return new Path(); }
+    };
+
+    static void draw(android.graphics.Canvas canvas, RectF bounds, float rx, float ry, android.graphics.Paint paint) {
+        Path path = DRAW_PATH.get();
+        path(path, bounds, Math.min(rx, ry));
+        canvas.drawPath(path, paint);
+    }
 }

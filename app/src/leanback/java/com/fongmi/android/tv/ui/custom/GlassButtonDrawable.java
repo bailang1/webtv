@@ -35,6 +35,7 @@ public class GlassButtonDrawable extends Drawable {
     private final RectF rect = new RectF();
     private final RectF tmp = new RectF();
     private final LiquidGlassLens lens = new LiquidGlassLens(LiquidGlassLens.Surface.CONTROL);
+    private QuickGlassOptics optics;
     private final float density;
     private final int[] loc = new int[2];
     private final int[] rloc = new int[2];
@@ -113,11 +114,25 @@ public class GlassButtonDrawable extends Drawable {
             return;
         }
         drawSoft(canvas, host, p.soft, r);
-        // quiet-tv QuickControlGlass.drawBody: 非 prepared 路径的透镜采样用 bevel（压过高光的清晰底图），折射才看得见
+        // quiet-tv QuickControlGlass.drawBody: API33+ 走 QuickGlassOptics(AGSL RuntimeShader 折射)；低版本退回 bevel + LiquidGlassLens
         Bitmap lensBmp = p.bevel != null && !p.bevel.isRecycled() ? p.bevel : p.soft;
         host.getLocationInWindow(loc);
         View root = host.getRootView();
         root.getLocationInWindow(rloc);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (optics == null) optics = new QuickGlassOptics();
+            BitmapShader shader = new BitmapShader(lensBmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            float scale = Math.max(root.getWidth() / (float) lensBmp.getWidth(), root.getHeight() / (float) lensBmp.getHeight());
+            float left = (loc[0] - rloc[0]) + (root.getWidth() - lensBmp.getWidth() * scale) / 2f;
+            float top = (loc[1] - rloc[1]) + (root.getHeight() - lensBmp.getHeight() * scale) / 2f;
+            Matrix m = new Matrix();
+            m.setScale(scale, scale);
+            m.postTranslate(left - loc[0], top - loc[1]);
+            shader.setLocalMatrix(m);
+            QuickGlassOptics.filter(shader);
+            optics.draw(canvas, rect, r, density, shader, lens.surface);
+            return;
+        }
         lens.draw(canvas, lensBmp, rect, r, density, loc[0] - rloc[0], loc[1] - rloc[1],
                 root.getWidth(), root.getHeight(), 255);
     }
