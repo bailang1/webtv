@@ -880,6 +880,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     protected void onResume() {
         super.onResume();
         GlassBackdrop.refresh(getWindow().getDecorView());
+        GlassBackdrop.watch(getWindow().getDecorView());
         mClock.start();
         if (LocalNetworkPermission.isGranted(this)) {
             NsdDeviceDiscovery.register();
@@ -890,6 +891,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     @Override
     protected void onPause() {
+        GlassBackdrop.unwatch();
         if (mWeb != null) mWeb.onPause();
         super.onPause();
         mClock.stop();

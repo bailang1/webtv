@@ -28,6 +28,43 @@ public final class GlassBackdrop {
     private static Bitmap preparedFor;
     private static boolean capturing;
     private static boolean pending;
+    private static boolean watching;
+    private static int lastSig;
+    private static final android.os.Handler TICK = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final Runnable TICK_RUN = new Runnable() {
+        @Override
+        public void run() {
+            if (!watching) return;
+            View root = rootRef.get();
+            if (root != null) captureIfChanged(root);
+            TICK.postDelayed(this, 500);
+        }
+    };
+
+    /** 实时跟随背景：每 500ms 重采一次窗口，画面没变（签名相同）就跳过。 */
+    public static void watch(View host) {
+        View root = host.getRootView();
+        if (root == null) return;
+        rootRef = new WeakReference<>(root);
+        if (!watching) {
+            watching = true;
+            TICK.post(TICK_RUN);
+        }
+    }
+
+    public static void unwatch() {
+        watching = false;
+        TICK.removeCallbacks(TICK_RUN);
+    }
+
+    private static int signature(Bitmap b) {
+        int h = 7;
+        int w = b.getWidth(), hh = b.getHeight();
+        for (int y = 4; y < hh; y += 17) {
+            for (int x = 4; x < w; x += 17) h = h * 31 + b.getPixel(x, y);
+        }
+        return h;
+    }
 
     private GlassBackdrop() {
     }
@@ -89,6 +126,14 @@ public final class GlassBackdrop {
     }
 
     private static void capture(View root) {
+        captureIfChanged(root, true);
+    }
+
+    private static void captureIfChanged(View root) {
+        captureIfChanged(root, false);
+    }
+
+    private static void captureIfChanged(View root, boolean force) {
         int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0) return;
         ArrayList<View> hidden = new ArrayList<>();
@@ -98,6 +143,7 @@ public final class GlassBackdrop {
             Bitmap bmp = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bmp);
             canvas.scale(sw / (float) w, sh / (float) h);
+            // 采样当前画面（实时跟着背景/轮播/滚动变化），期间隐藏玻璃按钮自身
             capturing = true;
             try {
                 collect(root, hidden);
@@ -106,17 +152,37 @@ public final class GlassBackdrop {
                 capturing = false;
                 for (View v : hidden) v.setVisibility(View.VISIBLE);
             }
+            int sig = signature(bmp);
+            if (!force && shot != null && sig == lastSig) {
+                bmp.recycle();
+                return;
+            }
+            lastSig = sig;
+            if (shot != null && shot != bmp && !shot.isRecycled()) shot.recycle();
             shot = bmp;
             prepared = null;
             preparedFor = null;
             rootRef = new WeakReference<>(root);
-            root.invalidate();
+            refreshGlass(root);
         } catch (Throwable ignored) {
         }
     }
 
+    private static View findWall(View v) {
+        if (v instanceof CustomWallView) return v;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View found = findWall(g.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     private static void collect(View v, ArrayList<View> hidden) {
-        if (v.getVisibility() == View.VISIBLE && v.getBackground() instanceof GlassButtonDrawable) {
+        if (v.getVisibility() == View.VISIBLE &&
+                (v.getBackground() instanceof GlassButtonDrawable || v instanceof android.widget.TextView)) {
             hidden.add(v);
             v.setVisibility(View.INVISIBLE);
             return;

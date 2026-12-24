@@ -113,10 +113,12 @@ public class GlassButtonDrawable extends Drawable {
             return;
         }
         drawSoft(canvas, host, p.soft, r);
+        // quiet-tv QuickControlGlass.drawBody: 非 prepared 路径的透镜采样用 bevel（压过高光的清晰底图），折射才看得见
+        Bitmap lensBmp = p.bevel != null && !p.bevel.isRecycled() ? p.bevel : p.soft;
         host.getLocationInWindow(loc);
         View root = host.getRootView();
         root.getLocationInWindow(rloc);
-        lens.draw(canvas, p.soft, rect, r, density, loc[0] - rloc[0], loc[1] - rloc[1],
+        lens.draw(canvas, lensBmp, rect, r, density, loc[0] - rloc[0], loc[1] - rloc[1],
                 root.getWidth(), root.getHeight(), 255);
     }
 
