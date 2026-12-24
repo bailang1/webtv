@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -28,17 +28,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/player_tunnel"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tunnelText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="Off" />
+                tools:text="Off"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -47,7 +49,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -57,17 +59,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/player_audio_pass_through"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/audioPassThroughText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="Off" />
+                tools:text="Off"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -76,7 +80,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -86,17 +90,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/player_audio_decode"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/audioPreferText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="Off" />
+                tools:text="Off"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -105,7 +111,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -115,17 +121,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/player_video_decode"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/videoPreferText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="Off" />
+                tools:text="Off"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -134,7 +142,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -144,17 +152,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/player_aac_track"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/aacText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="Off" />
+                tools:text="Off"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -163,7 +173,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -173,17 +183,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/player_dolby_vision_output"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/dolbyVisionOutputText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="Auto" />
+                tools:text="Auto"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -28,17 +28,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_drive_check"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/driveCheckText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="开" />
+                tools:text="开"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -47,7 +49,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -57,17 +59,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_debug_log"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/debugLogText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="关" />
+                tools:text="关"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -76,7 +80,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -86,17 +90,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_manage_page"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/managePageText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="浏览器" />
+                tools:text="浏览器"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -105,7 +111,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -115,17 +121,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_site_health_sort"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/siteHealthSortText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="开" />
+                tools:text="开"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -134,7 +142,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -144,17 +152,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_shell_proxy"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/shellProxyText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="关" />
+                tools:text="关"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -163,7 +173,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal"
@@ -174,8 +184,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_shell_proxy_config"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/shellProxyConfigText"
@@ -184,9 +195,10 @@
                 android:ellipsize="middle"
                 android:gravity="end"
                 android:singleLine="true"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="http://127.0.0.1:7890" />
+                tools:text="http://127.0.0.1:7890"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -195,7 +207,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -205,8 +217,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_custom_csp"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/customCspText"
@@ -215,9 +228,10 @@
                 android:ellipsize="middle"
                 android:gravity="end"
                 android:singleLine="true"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="开 · 2" />
+                tools:text="开 · 2"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -226,7 +240,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -236,17 +250,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_web_home_extension"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/webHomeExtensionText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="开" />
+                tools:text="开"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -255,7 +271,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -265,17 +281,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_git_cloud"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/gitCloudText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="0" />
+                tools:text="0"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -284,7 +302,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -294,17 +312,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_web_home_fullscreen"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/webHomeFullscreenText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="开" />
+                tools:text="开"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -313,7 +333,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -323,17 +343,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_csp_warmup"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/cspWarmupText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="默认" />
+                tools:text="默认"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -342,7 +364,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -352,17 +374,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_playback_artwork_wall"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/playbackArtworkWallText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="开" />
+                tools:text="开"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -371,7 +395,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -381,17 +405,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_family_filter"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/familyFilterText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="禁用" />
+                tools:text="禁用"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -400,7 +426,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -410,8 +436,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_viewing_record_sync"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/viewingRecordSyncText"
@@ -420,9 +447,10 @@
                 android:ellipsize="end"
                 android:gravity="end"
                 android:singleLine="true"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="启用 · 远端 1/1 · Webhook 1/1" />
+                tools:text="启用 · 远端 1/1 · Webhook 1/1"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -431,7 +459,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -441,8 +469,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_login_state"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/loginStateText"
@@ -451,9 +480,10 @@
                 android:ellipsize="middle"
                 android:gravity="end"
                 android:singleLine="true"
-                android:textColor="@color/white"
+                android:textColor="@color/setting_text_focus"
                 android:textSize="18sp"
-                tools:text="已选 0 · 待确认 0" />
+                tools:text="已选 0 · 待确认 0"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -462,7 +492,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/selector_item"
+            android:background="@drawable/selector_setting_item"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:orientation="horizontal">
@@ -472,16 +502,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:text="@string/setting_one_key_sync"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
                 android:text="@string/device_select"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:textColor="@color/setting_text_focus"
+                android:textSize="18sp"
+                    android:duplicateParentState="true" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

@@ -175,7 +175,8 @@ public class ConfigDialog extends BaseAlertDialog {
     private final ActivityResultLauncher<Intent> launcher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
         if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) return;
         FragmentActivity activity = requireActivity();
-        String path = Objects.toString(FileChooser.getPathFromUri(result.getData().getData()), "");
+        android.net.Uri pickedUri = result.getData().getData();
+        String path = Objects.toString(("content".equals(pickedUri.getScheme()) || android.provider.DocumentsContract.isDocumentUri(App.get(), pickedUri)) ? FileChooser.createFileFromUri(App.get(), pickedUri) : FileChooser.getPathFromUri(pickedUri), "");
         if (TextUtils.isEmpty(path)) return;
         App.post(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
