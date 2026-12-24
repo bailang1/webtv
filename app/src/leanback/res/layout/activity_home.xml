@@ -41,6 +41,7 @@
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/sourcePill"
+            android:addStatesFromChildren="true"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/selector_glass_pill"
@@ -68,7 +69,7 @@
                 android:nextFocusDown="@id/recycler"
                 android:singleLine="true"
                 android:text="@string/app_name"
-                android:textColor="@color/white"
+                android:textColor="@color/title_focus_text"
                 android:textSize="22sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -97,7 +98,7 @@
             android:focusableInTouchMode="true"
             android:gravity="center"
             android:text="\u22ee"
-            android:textColor="@color/white"
+            android:textColor="@color/text"
             android:textSize="28sp" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
