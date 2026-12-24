@@ -270,20 +270,21 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         } else if (mManager.isVisible(1)) {
             change(0);
         } else if (mManager.canBack(0)) {
-            showExitConfirmation();
+            handleBackExit();
         }
     }
 
-    private void showExitConfirmation() {
-        if (exitDialog != null && exitDialog.isShowing()) return;
-        exitDialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.exit_confirm_title)
-                .setMessage(R.string.exit_confirm_message)
-                .setNegativeButton(R.string.dialog_negative, null)
-                .setPositiveButton(R.string.exit_confirm_positive, (dialog, which) -> confirmExit())
-                .create();
-        exitDialog.setOnDismissListener(dialog -> exitDialog = null);
-        exitDialog.show();
+    private long mLastBackTime;
+
+    private void handleBackExit() {
+        long now = System.currentTimeMillis();
+        if (now - mLastBackTime < 2000L) {
+            mLastBackTime = 0;
+            confirmExit();
+        } else {
+            mLastBackTime = now;
+            Notify.show(R.string.double_back_exit);
+        }
     }
 
     private void confirmExit() {
