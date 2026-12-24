@@ -61,6 +61,7 @@
     </queries>
 
     <application
+        android:banner="@mipmap/ic_banner"
         android:name=".App"
         android:allowBackup="false"
         android:appCategory="video"
