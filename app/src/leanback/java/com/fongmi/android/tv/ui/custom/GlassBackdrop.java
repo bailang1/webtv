@@ -144,13 +144,13 @@ public final class GlassBackdrop {
             Canvas canvas = new Canvas(bmp);
             canvas.scale(sw / (float) w, sh / (float) h);
             // 采样当前画面（实时跟着背景/轮播/滚动变化），期间隐藏玻璃按钮自身
+            // 不切 View 的可见性（会闪）：只画 ImageView（海报/封面）作为背景底图，文字/图标不参与采样
+            canvas.drawColor(0xFF101216);
             capturing = true;
             try {
-                collect(root, hidden);
-                root.draw(canvas);
+                drawImages(root, canvas);
             } finally {
                 capturing = false;
-                for (View v : hidden) v.setVisibility(View.VISIBLE);
             }
             int sig = signature(bmp);
             if (!force && shot != null && sig == lastSig) {
@@ -165,6 +165,27 @@ public final class GlassBackdrop {
             rootRef = new WeakReference<>(root);
             refreshGlass(root);
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void drawImages(View v, Canvas canvas) {
+        if (v.getVisibility() != View.VISIBLE || v.getAlpha() <= 0.01f) return;
+        if (v.getBackground() instanceof GlassButtonDrawable) return;
+        if (v instanceof android.widget.ImageView) {
+            if (v.getWidth() > 0 && v.getHeight() > 0) {
+                int[] l = new int[2];
+                v.getLocationInWindow(l);
+                canvas.save();
+                canvas.translate(l[0], l[1]);
+                canvas.clipRect(0, 0, v.getWidth(), v.getHeight());
+                v.draw(canvas);
+                canvas.restore();
+            }
+            return;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) drawImages(g.getChildAt(i), canvas);
         }
     }
 
