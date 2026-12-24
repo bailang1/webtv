@@ -42,7 +42,7 @@ public class HeroCarouselView extends FrameLayout {
     }
 
     private static final int COUNT = 5;
-    private static final long INTERVAL = 4500L;
+    private static final long INTERVAL = 5000L;
     private static final long DURATION = 600L;
     private static final float CENTER_WIDTH = 0.62f;
     private static final float STEP = 0.30f;

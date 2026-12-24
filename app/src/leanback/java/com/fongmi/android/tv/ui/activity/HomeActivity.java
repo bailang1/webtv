@@ -66,6 +66,8 @@ import com.fongmi.android.tv.ui.adapter.BaseDiffCallback;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.CustomRowPresenter;
+import com.fongmi.android.tv.ui.custom.GlassBackdrop;
+import com.fongmi.android.tv.ui.custom.GlassButtonDrawable;
 import com.fongmi.android.tv.ui.custom.CustomSelector;
 import com.fongmi.android.tv.ui.custom.CustomTitleView;
 import com.fongmi.android.tv.ui.custom.HeroCarouselView;
@@ -161,6 +163,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     protected void initView(Bundle savedInstanceState) {
         SpiderDebug.log("startup", "home initView start cost=%sms", System.currentTimeMillis() - App.time());
+        initGlass();
         mResult = Result.empty();
         mHomeResult = Result.empty();
         initBackdrop();
@@ -171,6 +174,11 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         setAdapter();
         runAfterFirstFrame(this::initAfterFirstFrame);
         SpiderDebug.log("startup", "home initView end cost=%sms", System.currentTimeMillis() - App.time());
+    }
+
+    private void initGlass() {
+        mBinding.sourcePill.setBackground(new GlassButtonDrawable(this, false));
+        mBinding.more.setBackground(new GlassButtonDrawable(this, true));
     }
 
     private void initAfterFirstFrame() {
@@ -381,6 +389,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         }
         if (mWeb != null) mWeb.hide();
         mBinding.recycler.setVisibility(View.VISIBLE);
+
         mResult = Result.empty();
         mHomeResult = Result.empty();
         loadingHomeCategory = false;
@@ -870,6 +879,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     protected void onResume() {
         super.onResume();
+        GlassBackdrop.refresh(getWindow().getDecorView());
         mClock.start();
         if (LocalNetworkPermission.isGranted(this)) {
             NsdDeviceDiscovery.register();

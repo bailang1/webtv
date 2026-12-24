@@ -60,6 +60,7 @@ public class SettingEnhanceActivity extends BaseActivity {
     @Override
     protected void initEvent() {
         mBinding.driveCheck.setOnClickListener(this::setDriveCheck);
+        mBinding.glassStyle.setOnClickListener(this::setGlassStyle);
         mBinding.debugLog.setOnClickListener(this::setDebugLog);
         mBinding.siteHealthSort.setOnClickListener(view -> SiteHealthDialog.show(this, this::setText));
         mBinding.siteHealthSort.setOnLongClickListener(this::clearSiteHealth);
@@ -82,6 +83,7 @@ public class SettingEnhanceActivity extends BaseActivity {
 
     private void setText() {
         mBinding.driveCheckText.setText(getSwitch(Setting.isDriveCheck()));
+        mBinding.glassStyleText.setText(getGlassStyleText());
         mBinding.debugLogText.setText(getSwitch(Setting.isDebugLog()));
         mBinding.siteHealthSortText.setText(getSwitch(Setting.isSiteHealthSort()));
         WebHomeExtensionRegistry.Snapshot webHomeExtension = WebHomeExtensionRegistry.get().snapshot();
@@ -107,9 +109,31 @@ public class SettingEnhanceActivity extends BaseActivity {
         return getString(mode == Setting.CSP_WARMUP_DEFAULT ? R.string.setting_csp_warmup_default : R.string.setting_disable);
     }
 
+    private String getGlassStyleText() {
+        String style = Setting.getGlassStyle();
+        if (Setting.GLASS_LIQUID.equals(style)) return getString(R.string.glass_style_liquid);
+        if (Setting.GLASS_TRANSLUCENT.equals(style)) return getString(R.string.glass_style_translucent);
+        return getString(R.string.glass_style_frosted);
+    }
+
+    private void setGlassStyle(View view) {
+        String[] styles = {Setting.GLASS_TRANSLUCENT, Setting.GLASS_FROSTED, Setting.GLASS_LIQUID};
+        String[] labels = {getString(R.string.glass_style_translucent), getString(R.string.glass_style_frosted), getString(R.string.glass_style_liquid)};
+        int checked = 1;
+        String cur = Setting.getGlassStyle();
+        for (int i = 0; i < styles.length; i++) if (styles[i].equals(cur)) checked = i;
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.setting_glass_style)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    Setting.putGlassStyle(styles[which]);
+                    dialog.dismiss();
+                    setText();
+                }).show();
+    }
     private void setDriveCheck(View view) {
         Setting.putDriveCheck(!Setting.isDriveCheck());
         mBinding.driveCheckText.setText(getSwitch(Setting.isDriveCheck()));
+        mBinding.glassStyleText.setText(getGlassStyleText());
     }
 
     private void setDebugLog(View view) {

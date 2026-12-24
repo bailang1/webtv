@@ -1379,4 +1379,8 @@ Build: %3$s / %4$s
     <string name="setting_auto_switch">自动换源</string>
     <string name="auto_switch_off">自动换源已关闭</string>
 
+    <string name="setting_glass_style">Glass effect</string>
+    <string name="glass_style_translucent">Translucent</string>
+    <string name="glass_style_frosted">Frosted glass</string>
+    <string name="glass_style_liquid">Liquid glass</string>
 </resources>

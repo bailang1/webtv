@@ -1375,4 +1375,8 @@
 
     <string name="cast_ts_compat">相容模式（電視不支援 HLS 時開啟）：轉為 MPEG-TS 中轉，不支援拖曳進度</string>
 
+    <string name="setting_glass_style">玻璃效果</string>
+    <string name="glass_style_translucent">半透明</string>
+    <string name="glass_style_frosted">磨砂玻璃</string>
+    <string name="glass_style_liquid">液態玻璃</string>
 </resources>

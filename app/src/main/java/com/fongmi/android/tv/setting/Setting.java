@@ -681,6 +681,19 @@ public class Setting {
         return read == PackageManager.PERMISSION_GRANTED && write == PackageManager.PERMISSION_GRANTED;
     }
 
+    public static final String GLASS_FROSTED = "frosted";
+    public static final String GLASS_LIQUID = "liquid";
+    public static final String GLASS_TRANSLUCENT = "translucent";
+
+    public static String getGlassStyle() {
+        String v = Prefers.getString("glass_style", GLASS_FROSTED);
+        if (!GLASS_LIQUID.equals(v) && !GLASS_TRANSLUCENT.equals(v)) return GLASS_FROSTED;
+        return v;
+    }
+
+    public static void putGlassStyle(String style) {
+        Prefers.put("glass_style", style);
+    }
     public static boolean hasFileManager() {
         return false;
     }

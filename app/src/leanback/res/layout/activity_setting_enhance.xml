@@ -14,6 +14,36 @@
         android:padding="24dp">
 
         <androidx.appcompat.widget.LinearLayoutCompat
+android:id="@+id/glassStyle"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginTop="16dp"
+android:background="@drawable/selector_setting_item"
+android:focusable="true"
+android:focusableInTouchMode="true"
+android:orientation="horizontal">
+
+<com.google.android.material.textview.MaterialTextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginEnd="16dp"
+android:text="@string/setting_glass_style"
+android:textColor="@color/setting_text_focus"
+android:textSize="18sp"
+android:duplicateParentState="true" />
+
+<com.google.android.material.textview.MaterialTextView
+android:id="@+id/glassStyleText"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:gravity="end"
+android:textColor="@color/setting_text_focus"
+android:textSize="18sp"
+tools:text="磨砂玻璃"
+android:duplicateParentState="true" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>
+<androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/driveCheck"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
