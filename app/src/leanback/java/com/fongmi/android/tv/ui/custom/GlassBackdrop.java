@@ -161,7 +161,7 @@ public final class GlassBackdrop {
                 bmp.recycle();
                 return;
             }
-            lastSig = sig; DesktopGlass.invalidate();
+            lastSig = sig;
             if (shot != null && shot != bmp && !shot.isRecycled()) shot.recycle();
             shot = bmp;
             prepared = null;
@@ -192,6 +192,8 @@ public final class GlassBackdrop {
             for (int i = 0; i < g.getChildCount(); i++) drawImages(g.getChildAt(i), canvas);
         }
     }
+
+    static View wallView(View v) { return findWall(v); }
 
     private static View findWall(View v) {
         if (v instanceof CustomWallView) return v;
