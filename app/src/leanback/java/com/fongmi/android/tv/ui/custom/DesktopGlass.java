@@ -29,18 +29,8 @@ final class DesktopGlass {
     }
 
     private static void drawBackground(Canvas canvas, Paint paint) {
-        // quiet-tv WallPaperController.drawGlassBackground: 背景位图铺满整屏（cover）。
+        // 背景 = 当前窗口画面（GlassBackdrop.shot，按 root 尺寸铺满，屏幕坐标对齐）
         View root = GlassBackdrop.rootView();
-        View wall = root == null ? null : GlassBackdrop.wallView(root);
-        if (wall != null && wall.getVisibility() == View.VISIBLE && wall.getWidth() > 0 && wall.getHeight() > 0) {
-            int[] loc = new int[2];
-            wall.getLocationInWindow(loc);
-            canvas.save();
-            canvas.translate(loc[0], loc[1]);
-            wall.draw(canvas);
-            canvas.restore();
-            return;
-        }
         Bitmap shot = GlassBackdrop.shot();
         if (shot == null || shot.isRecycled() || root == null) { canvas.drawColor(0xFF101216); return; }
         dst.set(0, 0, root.getWidth(), root.getHeight());

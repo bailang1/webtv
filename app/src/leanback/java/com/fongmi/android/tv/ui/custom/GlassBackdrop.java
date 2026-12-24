@@ -152,7 +152,7 @@ public final class GlassBackdrop {
             canvas.drawColor(0xFF101216);
             capturing = true;
             try {
-                drawImages(root, canvas);
+                root.draw(canvas);
             } finally {
                 capturing = false;
             }
@@ -161,7 +161,7 @@ public final class GlassBackdrop {
                 bmp.recycle();
                 return;
             }
-            lastSig = sig;
+            lastSig = sig; DesktopGlass.invalidate();
             if (shot != null && shot != bmp && !shot.isRecycled()) shot.recycle();
             shot = bmp;
             prepared = null;
