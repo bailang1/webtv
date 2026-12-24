@@ -23,8 +23,8 @@ import com.fongmi.android.tv.setting.Setting;
  * 玻璃按钮背景（顶部来源 pill / ⋮ 圆按钮 / 分类 chip）。
  * 由「设置 → 增强功能 → 玻璃效果」切换：
  * 半透明 = 原来的 9-patch 玻璃按钮（兜底）；
- * 磨砂玻璃 = 模糊后的背景 + 白色雾面；
- * 液态玻璃 = 模糊背景 + 倒角折射(透镜) + 顶部高光。
+ * 磨砂玻璃 = quiet-tv 同款：窗口采样 → 4 采样扩散 → QuickGlassContrast.soften 调色 → 圆角裁剪铺满；
+ * 液态玻璃 = 同一底图 + LiquidGlassLens 倒角折射。
  */
 public class GlassButtonDrawable extends Drawable {
 
@@ -93,72 +93,51 @@ public class GlassButtonDrawable extends Drawable {
         d.draw(canvas);
     }
 
-    /** 磨砂玻璃：模糊的背景（裁剪成圆角）+ 白色雾面 + 顶部微光 + 细边。 */
+    /** 磨砂玻璃：quiet-tv QuickControlGlass.drawBody（非折射）—— 只画 soft 底图。 */
     private void drawFrosted(Canvas canvas, float r) {
-        if (!drawBackdrop(canvas, r, 0x5CFFFFFF)) {
+        View host = getCallback() instanceof View ? (View) getCallback() : null;
+        GlassBackdrop.Prepared p = host == null ? null : GlassBackdrop.prepared(host);
+        if (p == null || p.soft == null || p.soft.isRecycled()) {
             drawOriginal(canvas);
             return;
         }
-        paint.setShader(new LinearGradient(0, rect.top, 0, rect.top + rect.height() * 0.55f, 0x30FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        paint.setStyle(Paint.Style.FILL);
-        canvas.drawRoundRect(rect, r, r, paint);
-        paint.setShader(null);
-        drawRim(canvas, r, 0x99FFFFFF, 1.2f);
+        drawSoft(canvas, host, p.soft, r);
     }
 
-    /** 液态玻璃：模糊背景 + 顶光渐变 + 倒角折射透镜 + 亮边。 */
+    /** 液态玻璃：soft 底图 + LiquidGlassLens 倒角折射（CONTROL 表面参数）。 */
     private void drawLiquid(Canvas canvas, float r) {
-        if (!drawBackdrop(canvas, r, 0x1FFFFFFF)) {
+        View host = getCallback() instanceof View ? (View) getCallback() : null;
+        GlassBackdrop.Prepared p = host == null ? null : GlassBackdrop.prepared(host);
+        if (p == null || p.soft == null || p.soft.isRecycled()) {
             drawOriginal(canvas);
             return;
         }
-        paint.setShader(new LinearGradient(0, rect.top, 0, rect.bottom, 0x33FFFFFF, 0x0DFFFFFF, Shader.TileMode.CLAMP));
-        paint.setStyle(Paint.Style.FILL);
-        canvas.drawRoundRect(rect, r, r, paint);
-        paint.setShader(null);
-        View host = getCallback() instanceof View ? (View) getCallback() : null;
-        if (host != null) {
-            Bitmap shot = GlassBackdrop.get(host);
-            if (shot != null) {
-                host.getLocationInWindow(loc);
-                View root = host.getRootView();
-                root.getLocationInWindow(rloc);
-                lens.draw(canvas, shot, rect, r, density, loc[0] - rloc[0], loc[1] - rloc[1],
-                        root.getWidth(), root.getHeight(), 255);
-            }
-        }
-        drawRim(canvas, r, 0xB3FFFFFF, 1.4f);
-    }
-
-    /** 把模糊的窗口截图裁剪到按钮圆角内并铺满；上面再叠一层半透明白（haze）。 */
-    private boolean drawBackdrop(Canvas canvas, float r, int haze) {
-        View host = getCallback() instanceof View ? (View) getCallback() : null;
-        if (host == null) return false;
-        Bitmap bmp = GlassBackdrop.getBlurred(host);
-        if (bmp == null || bmp.isRecycled()) return false;
+        drawSoft(canvas, host, p.soft, r);
         host.getLocationInWindow(loc);
         View root = host.getRootView();
         root.getLocationInWindow(rloc);
-        float scale = root.getWidth() / (float) bmp.getWidth();
-        Path path = new Path();
-        path.addRoundRect(rect, r, r, Path.Direction.CW);
-        int save = canvas.save();
-        canvas.clipPath(path);
-        BitmapShader shader = new BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        lens.draw(canvas, p.soft, rect, r, density, loc[0] - rloc[0], loc[1] - rloc[1],
+                root.getWidth(), root.getHeight(), 255);
+    }
+
+    private void drawSoft(Canvas canvas, View host, Bitmap soft, float r) {
+        host.getLocationInWindow(loc);
+        View root = host.getRootView();
+        root.getLocationInWindow(rloc);
+        float scale = Math.max(root.getWidth() / (float) soft.getWidth(), root.getHeight() / (float) soft.getHeight());
+        float left = (loc[0] - rloc[0]) + (root.getWidth() - soft.getWidth() * scale) / 2f;
+        float top = (loc[1] - rloc[1]) + (root.getHeight() - soft.getHeight() * scale) / 2f;
+        BitmapShader shader = new BitmapShader(soft, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
         Matrix m = new Matrix();
         m.setScale(scale, scale);
-        m.postTranslate(-(loc[0] - rloc[0]), -(loc[1] - rloc[1]));
+        m.postTranslate(left - loc[0], top - loc[1]);
         shader.setLocalMatrix(m);
         paint.setShader(shader);
         paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xFFFFFFFF);
         paint.setAlpha(255);
-        canvas.drawRect(rect, paint);
+        canvas.drawRoundRect(rect, r, r, paint);
         paint.setShader(null);
-        paint.setColor(haze);
-        canvas.drawRect(rect, paint);
-        paint.setAlpha(255);
-        canvas.restoreToCount(save);
-        return true;
     }
 
     private void drawRim(Canvas canvas, float r, int color, float dp) {

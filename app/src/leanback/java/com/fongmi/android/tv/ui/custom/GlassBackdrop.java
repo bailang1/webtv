@@ -8,13 +8,24 @@ import android.view.ViewGroup;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 
-/** 玻璃按钮的采样底图：把窗口内容画进一张缩小的 Bitmap（期间临时隐藏玻璃按钮本身），并缓存一份模糊版。 */
+/** 玻璃按钮的采样底图：把窗口内容画进一张缩小的 Bitmap（期间临时隐藏玻璃按钮本身），并缓存光学处理过的 soft/bevel。 */
 public final class GlassBackdrop {
+
+    /** 一帧的预处理结果：soft = 磨砂底图（diffuse+soften），bevel = 折射用底图。 */
+    static final class Prepared {
+        final Bitmap soft;
+        final Bitmap bevel;
+
+        Prepared(Bitmap soft, Bitmap bevel) {
+            this.soft = soft;
+            this.bevel = bevel;
+        }
+    }
 
     private static WeakReference<View> rootRef = new WeakReference<>(null);
     private static Bitmap shot;
-    private static Bitmap blurred;
-    private static Bitmap blurredFor;
+    private static Prepared prepared;
+    private static Bitmap preparedFor;
     private static boolean capturing;
     private static boolean pending;
 
@@ -33,14 +44,17 @@ public final class GlassBackdrop {
         return null;
     }
 
-    /** 模糊版底图（磨砂 / 液态玻璃用）。首次调用时对缩小的 shot 做三次盒式模糊，之后复用。 */
-    static Bitmap getBlurred(View host) {
+    /** quiet-tv QuickControlGlass.prepare 同款：4 采样扩散 → QuickGlassContrast.soften → bevel。 */
+    static Prepared prepared(View host) {
         Bitmap s = get(host);
         if (s == null || s.isRecycled()) return null;
-        if (blurred != null && !blurred.isRecycled() && blurredFor == s) return blurred;
-        blurred = boxBlur(s, 14);
-        blurredFor = s;
-        return blurred;
+        if (prepared != null && preparedFor == s) return prepared;
+        Bitmap soft = GlassOptics.diffuse(s, 320);
+        GlassOptics.soften(soft, false, false);
+        Bitmap bevel = GlassOptics.bevel(s, null, false);
+        prepared = new Prepared(soft, bevel);
+        preparedFor = s;
+        return prepared;
     }
 
     static void request(View host) {
@@ -60,8 +74,8 @@ public final class GlassBackdrop {
         View root = host.getRootView();
         if (root == null) return;
         shot = null;
-        blurred = null;
-        blurredFor = null;
+        prepared = null;
+        preparedFor = null;
         refreshGlass(root);
         request(root);
     }
@@ -93,8 +107,8 @@ public final class GlassBackdrop {
                 for (View v : hidden) v.setVisibility(View.VISIBLE);
             }
             shot = bmp;
-            blurred = null;
-            blurredFor = null;
+            prepared = null;
+            preparedFor = null;
             rootRef = new WeakReference<>(root);
             root.invalidate();
         } catch (Throwable ignored) {
@@ -110,68 +124,6 @@ public final class GlassBackdrop {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), hidden);
-        }
-    }
-
-    /** 三次盒式模糊（近似高斯），只处理 ARGB int 数组，速度快。 */
-    private static Bitmap boxBlur(Bitmap src, int radius) {
-        int w = src.getWidth(), h = src.getHeight();
-        int[] pix = new int[w * h];
-        src.getPixels(pix, 0, w, 0, 0, w, h);
-        int[] tmp = new int[w * h];
-        for (int i = 0; i < 3; i++) {
-            blurH(pix, tmp, w, h, radius);
-            blurV(tmp, pix, w, h, radius);
-        }
-        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        out.setPixels(pix, 0, w, 0, 0, w, h);
-        return out;
-    }
-
-    private static void blurH(int[] in, int[] out, int w, int h, int r) {
-        int div = 2 * r + 1;
-        for (int y = 0; y < h; y++) {
-            int base = y * w;
-            long sa = 0, sr = 0, sg = 0, sb = 0;
-            for (int x = -r; x <= r; x++) {
-                int v = in[base + Math.max(0, Math.min(w - 1, x))];
-                sa += (v >>> 24) & 0xff;
-                sr += (v >>> 16) & 0xff;
-                sg += (v >>> 8) & 0xff;
-                sb += v & 0xff;
-            }
-            for (int x = 0; x < w; x++) {
-                out[base + x] = ((int) (sa / div) << 24) | ((int) (sr / div) << 16) | ((int) (sg / div) << 8) | (int) (sb / div);
-                int add = in[base + Math.min(w - 1, x + r + 1)];
-                int sub = in[base + Math.max(0, x - r)];
-                sa += ((add >>> 24) & 0xff) - ((sub >>> 24) & 0xff);
-                sr += ((add >>> 16) & 0xff) - ((sub >>> 16) & 0xff);
-                sg += ((add >>> 8) & 0xff) - ((sub >>> 8) & 0xff);
-                sb += (add & 0xff) - (sub & 0xff);
-            }
-        }
-    }
-
-    private static void blurV(int[] in, int[] out, int w, int h, int r) {
-        int div = 2 * r + 1;
-        for (int x = 0; x < w; x++) {
-            long sa = 0, sr = 0, sg = 0, sb = 0;
-            for (int y = -r; y <= r; y++) {
-                int v = in[Math.max(0, Math.min(h - 1, y)) * w + x];
-                sa += (v >>> 24) & 0xff;
-                sr += (v >>> 16) & 0xff;
-                sg += (v >>> 8) & 0xff;
-                sb += v & 0xff;
-            }
-            for (int y = 0; y < h; y++) {
-                out[y * w + x] = ((int) (sa / div) << 24) | ((int) (sr / div) << 16) | ((int) (sg / div) << 8) | (int) (sb / div);
-                int add = in[Math.min(h - 1, y + r + 1) * w + x];
-                int sub = in[Math.max(0, y - r) * w + x];
-                sa += ((add >>> 24) & 0xff) - ((sub >>> 24) & 0xff);
-                sr += ((add >>> 16) & 0xff) - ((sub >>> 16) & 0xff);
-                sg += ((add >>> 8) & 0xff) - ((sub >>> 8) & 0xff);
-                sb += (add & 0xff) - (sub & 0xff);
-            }
         }
     }
 }
